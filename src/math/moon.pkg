@@ -1,0 +1,5 @@
+import {
+  "kokic/katex-parser" @katex,
+  "kokic/katex-parser/html" @khtml,
+  "kokic/katex-parser/svg" @ksvg,
+}

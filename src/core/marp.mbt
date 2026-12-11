@@ -19,6 +19,8 @@ pub(all) struct MarpOptions {
   slug : Bool
   /// markdown-it `breaks` (`true` in marp-core).
   breaks : Bool
+  emoji : EmojiOptions
+  math : MathOptions
 }
 
 ///|
@@ -35,6 +37,8 @@ pub fn MarpOptions::default() -> MarpOptions {
     script: ScriptInline(nonce=None),
     slug: true,
     breaks: true,
+    emoji: EmojiOptions::default(),
+    math: MathOptions::default(),
   }
 }
 
@@ -59,6 +63,7 @@ pub fn Marp::new(options~ : MarpOptions = MarpOptions::default()) -> Marp {
   marpit.renderer.options = {
     ..marpit.renderer.options,
     breaks: options.breaks,
+    highlight: Some(highlighter),
   }
   let marp : Marp = {
     marpit,
@@ -86,17 +91,24 @@ pub fn Marp::new(options~ : MarpOptions = MarpOptions::default()) -> Marp {
   }
   // markdown-it plugins (applyMarkdownItPlugins)
   apply_html_plugin(marp)
+  apply_emoji_plugin(marp)
+  let math_state = apply_math_plugin(marp)
   apply_auto_scaling_plugin(marp)
   apply_size_plugin(marp)
   apply_script_plugin(marp)
   apply_slug_plugin(marp)
   marpit.pack_options_hook = Some(fn(_, base) {
-    // emoji: twemoji is marp-core's default for shortcode and unicode emoji
-    let before = match base.before {
-      Some(b) => twemoji_css + "\n" + b
-      None => twemoji_css + "\n"
+    let mut base = base
+    let prepend = (css : String) => {
+      base = { ..base, before: Some(css + "\n" + base.before.unwrap_or("")), }
     }
-    { ..base, before: Some(before), }
+    if emoji_css(marp.options.emoji) is Some(css) {
+      prepend(css)
+    }
+    if math_css(math_state, marp.options.math) is Some(css) {
+      prepend(css)
+    }
+    base
   })
   marp
 }
@@ -629,4 +641,13 @@ pub fn replace_custom_element_tags(selector : String) -> String {
     }
   }
   out.to_string()
+}
+
+///|
+/// marp-core `highlighter`: highlight.js with marp-core's language set.
+fn highlighter(code : String, lang : String, _attrs : String) -> String {
+  if lang == "" {
+    return ""
+  }
+  @hljs.highlight(code, lang).unwrap_or("")
 }

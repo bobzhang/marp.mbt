@@ -2,4 +2,7 @@ import {
   "bobzhang/marp.mbt/markdown" @md,
   "bobzhang/marp.mbt/css",
   "bobzhang/marp.mbt/marpit",
+  "bobzhang/marp.mbt/jsregex",
+  "bobzhang/marp.mbt/hljs",
+  "bobzhang/marp.mbt/math",
 }

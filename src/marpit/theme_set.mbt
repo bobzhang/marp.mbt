@@ -296,6 +296,9 @@ fn import_hoisting(root : @css.Node) -> Unit {
     hoisted.push(c)
   }
   hoisted.append(imports)
+  // Upstream reads `css.first` once, so every rule goes before that node
+  // and the hoisted rules keep their order.
+  let first = root.first()
   for idx, rule in hoisted {
     let r = if idx == 0 {
       let raws = rule.raws.copy()
@@ -304,7 +307,7 @@ fn import_hoisting(root : @css.Node) -> Unit {
     } else {
       rule
     }
-    match root.first() {
+    match first {
       Some(f) => f.before_node(r)
       None => root.append_node(r)
     }

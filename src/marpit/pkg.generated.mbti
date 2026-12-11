@@ -119,6 +119,7 @@ pub(all) struct Marpit {
   mut pack_options_hook : ((Marpit, PackOptions) -> PackOptions)?
   mut linkify : Bool
   mut html : Bool
+  mut math : Bool
   mut last_global_directives : Map[String, @json.Json]
   mut last_comments : Array[Array[String]]
   mut last_slide_tokens : Array[Array[@markdown.Token]]

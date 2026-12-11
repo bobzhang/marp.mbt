@@ -1,0 +1,6 @@
+import {
+  "bobzhang/marp.mbt/jsregex",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/double",
+}

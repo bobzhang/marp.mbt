@@ -20,9 +20,9 @@ pub fn normalize_link(String) -> String
 
 pub fn normalize_link_text(String) -> String
 
-pub fn parse(String, linkify? : Bool, html? : Bool) -> Array[Token]
+pub fn parse(String, linkify? : Bool, html? : Bool, math? : Bool) -> Array[Token]
 
-pub fn parse_inline(String, linkify? : Bool, html? : Bool) -> Array[Token]
+pub fn parse_inline(String, linkify? : Bool, html? : Bool, math? : Bool) -> Array[Token]
 
 pub fn render_inline_as_text(Array[Token]) -> String
 

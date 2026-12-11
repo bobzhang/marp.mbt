@@ -1,0 +1,30 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/marp.mbt/hljs"
+
+// Values
+pub fn escape_html(String) -> String
+
+pub fn highlight(String, String) -> String?
+
+pub fn highlight_auto(String) -> HighlightResult
+
+pub let hljs_version : String
+
+pub fn list_languages() -> Array[String]
+
+pub fn resolve_language(String) -> String?
+
+// Errors
+
+// Types and methods
+pub struct HighlightResult {
+  language : String?
+  value : String
+  relevance : Double
+  illegal : Bool
+  // private fields
+}
+
+// Type aliases
+
+// Traits

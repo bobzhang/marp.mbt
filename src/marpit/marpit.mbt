@@ -78,6 +78,8 @@ pub(all) struct Marpit {
   mut linkify : Bool
   /// markdown-it's `html` option (`true` in the `commonmark` preset).
   mut html : Bool
+  /// Set by Marp Core's math plugin.
+  mut math : Bool
   mut last_global_directives : Directives
   mut last_comments : Array[Array[String]]
   mut last_slide_tokens : Array[Array[@md.Token]]
@@ -103,6 +105,7 @@ pub fn Marpit::new(options~ : Options = Options::default()) -> Marpit {
     pack_options_hook: None,
     linkify: false,
     html: true,
+    math: false,
     last_global_directives: Map([]),
     last_comments: [],
     last_slide_tokens: [],
@@ -174,7 +177,12 @@ fn Marpit::apply_plugins(self : Marpit) -> Unit {
       .replace_all(old="\u{0}", new="\u{FFFD}")
   })
   self.rule_push("block", fn(m, state) {
-    state.tokens = @md.parse(state.src, linkify=m.linkify, html=m.html)
+    state.tokens = @md.parse(
+      state.src,
+      linkify=m.linkify,
+      html=m.html,
+      math=m.math,
+    )
     for t in state.tokens {
       if t.type_ == "marpit_comment" {
         m.parse_comment(t)
@@ -268,7 +276,12 @@ pub fn Marpit::parse_inline(
 ) -> Array[@md.Token] raise {
   let t = @md.Token::new("inline", "", 0)
   t.content = src
-  let children = @md.parse_inline(src, linkify=self.linkify, html=self.html)
+  let children = @md.parse_inline(
+    src,
+    linkify=self.linkify,
+    html=self.html,
+    math=self.math,
+  )
   self.process_inline(children)
   t.children = Some(children)
   [t]

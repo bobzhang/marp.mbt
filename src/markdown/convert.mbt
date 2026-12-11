@@ -17,6 +17,19 @@ priv struct Conv {
   linkify : Bool
   /// markdown-it's `html` option: when false, raw HTML is plain text.
   html : Bool
+  /// Marp Core's math plugin: `$...$` and `$$` blocks become
+  /// `marp_math_inline` / `marp_math_block` tokens.
+  math : Bool
+  /// Open containers, outermost first, for stripping line prefixes.
+  containers : Array[Container]
+  /// Source offsets of line starts (computed on demand).
+  line_starts : Array[Int32]
+}
+
+///|
+priv enum Container {
+  Quote
+  Indent(Int32)
 }
 
 ///|
@@ -25,9 +38,20 @@ pub fn parse(
   src : String,
   linkify~ : Bool = true,
   html~ : Bool = true,
+  math~ : Bool = false,
 ) -> Array[Token] {
   let doc = @cmark.Doc::from_string(src, strict=false, locs=true)
-  let c : Conv = { src, doc, tokens: [], level: 0, linkify, html, }
+  let c : Conv = {
+    src,
+    doc,
+    tokens: [],
+    level: 0,
+    linkify,
+    html,
+    math,
+    containers: [],
+    line_starts: [],
+  }
   c.block(doc.block, false)
   c.tokens
 }
@@ -39,6 +63,7 @@ pub fn parse_inline(
   src : String,
   linkify~ : Bool = true,
   html~ : Bool = true,
+  math~ : Bool = false,
 ) -> Array[Token] {
   // Escape a leading block marker by parsing behind a sentinel character so
   // that e.g. `# x` or `- x` stays inline text.
@@ -51,6 +76,9 @@ pub fn parse_inline(
     level: 0,
     linkify,
     html,
+    math,
+    containers: [],
+    line_starts: [],
   }
   let out = []
   c.collect_paragraph_inlines(doc.block, out)
@@ -76,7 +104,11 @@ fn Conv::collect_paragraph_inlines(
       if out.length() > 0 {
         out.push(Token::new("softbreak", "br", 0))
       }
-      out.append(self.inline_children(p.v.inline))
+      let content = match inline_span(p.v.inline) {
+        Some((a, b)) => self.slice(a, b)
+        None => ""
+      }
+      out.append(self.inline_children_math(content, p.v.inline))
     }
     Blocks(bs) =>
       for x in bs.v {
@@ -183,6 +215,18 @@ fn Conv::block(self : Conv, b : @cmark.Block, tight : Bool) -> Unit {
     ExtMathBlock(cb) =>
       if cb.v.info_string is Some(_) {
         self.code(cb.v, cb.meta)
+      } else if self.math {
+        // marp-core `parseMathBlock`: the lines between the `$$` markers,
+        // each followed by a newline.
+        let t = self.push("marp_math_block", "math", 0)
+        t.markup = "$$"
+        t.map = map_of(cb.meta)
+        let buf = StringBuilder()
+        for l in cb.v.code {
+          buf.write_string(l.v)
+          buf.write_char('\n')
+        }
+        t.content = buf.to_string()
       } else {
         // Without a math plugin, `$$` blocks are paragraph text.
         let open = self.push("paragraph_open", "p", 1)
@@ -211,7 +255,9 @@ fn Conv::block(self : Conv, b : @cmark.Block, tight : Bool) -> Unit {
       let open = self.push("blockquote_open", "blockquote", 1)
       open.markup = ">"
       open.map = map_of(q.meta)
+      self.containers.push(Quote)
       self.block(q.v.block, false)
+      self.containers.pop() |> ignore
       self.push("blockquote_close", "blockquote", -1).markup = ">"
     }
     List(l) => self.list(l.v, l.meta)
@@ -226,6 +272,9 @@ fn Conv::paragraph(
   meta : @cmark_base.Meta,
   hidden : Bool,
 ) -> Unit {
+  if self.math && self.paragraph_with_math_blocks(inline, meta, hidden) {
+    return
+  }
   let open = self.push("paragraph_open", "p", 1)
   open.hidden = hidden
   open.map = map_of(meta)
@@ -241,11 +290,16 @@ fn Conv::inline_token(
 ) -> Unit {
   let t = self.push("inline", "", 0)
   t.map = map_of(meta)
-  t.content = match inline_span(inline) {
-    Some((a, b)) => self.slice(a, b)
-    None => ""
+  t.content = match self.paragraph_lines(inline, meta) {
+    // markdown-it's content excludes container prefixes of later lines
+    Some((lines, _)) if lines.length() > 1 => lines.join("\n").trim().to_owned()
+    _ =>
+      match inline_span(inline) {
+        Some((a, b)) => self.slice(a, b)
+        None => ""
+      }
   }
-  t.children = Some(self.inline_children(inline))
+  t.children = Some(self.inline_children_math(t.content, inline))
 }
 
 ///|
@@ -455,7 +509,13 @@ fn Conv::list(
       li.info = if d == "" { "0" } else { d }
     }
     let first_child = self.tokens.length()
+    self.containers.push(
+      Indent(
+        item.v.before_marker + item.v.marker.v.length() + item.v.after_marker,
+      ),
+    )
     self.block(item.v.block, l.tight)
+    self.containers.pop() |> ignore
     if item.v.ext_task_marker is Some(mark) {
       // markdown-it has no task lists: restore the marker as text.
       for k in first_child..<self.tokens.length() {
@@ -542,7 +602,7 @@ fn Conv::table_row(
           Some((a, b)) => self.slice(a, b).trim().to_owned()
           None => ""
         }
-        t.children = Some(self.inline_children(cell))
+        t.children = Some(self.inline_children_math(t.content, cell))
       }
       None => t.children = Some([])
     }
@@ -576,6 +636,63 @@ fn Conv::inline_children(self : Conv, i : @cmark.Inline) -> Array[Token] {
   } else {
     out
   }
+}
+
+///|
+/// `inline_children` with marp-core's inline math rule applied to `content`,
+/// the markdown-it source of the inline token.
+fn Conv::inline_children_math(
+  self : Conv,
+  content : String,
+  i : @cmark.Inline,
+) -> Array[Token] {
+  guard self.math && content.contains("$") else {
+    return self.inline_children(i)
+  }
+  guard scan_inline_math(content, self.html) is Some(_) else {
+    return self.inline_children(i)
+  }
+  self.content_children(content)
+}
+
+///|
+/// Parses `content` as the inline content of one paragraph (with the inline
+/// math rule when enabled).
+fn Conv::content_children(self : Conv, content : String) -> Array[Token] {
+  let (rewritten, maths) = if self.math {
+    scan_inline_math(content, self.html).unwrap_or((content, []))
+  } else {
+    (content, [])
+  }
+  let sentinel = "\u{E001}"
+  let src = sentinel + rewritten
+  let doc = @cmark.Doc::from_string(
+    src,
+    defs=self.doc.defs,
+    strict=false,
+    locs=true,
+  )
+  let c : Conv = {
+    ..self,
+    src,
+    doc,
+    tokens: [],
+    level: 0,
+    math: false,
+    containers: [],
+    line_starts: [],
+  }
+  let out = []
+  c.collect_paragraph_inlines(doc.block, out)
+  if out.get(0) is Some(t) &&
+    t.type_ == "text" &&
+    t.content.has_prefix(sentinel) {
+    t.content = t.content[sentinel.length():].to_owned()
+    if t.content == "" {
+      out.remove(0) |> ignore
+    }
+  }
+  substitute_math(out, maths)
 }
 
 ///|
@@ -745,7 +862,8 @@ fn Conv::inline(self : Conv, i : @cmark.Inline, out : Array[Token]) -> Unit {
       out.push(c)
     }
     ExtMathSpan(m) =>
-      // No math plugin: keep the source text.
+      // No math plugin: keep the source text. (With the plugin, inline math
+      // is found by `inline_children_math`.)
       match inline_span(i) {
         Some((a, b)) => push_text(out, self.slice(a, b))
         None => {

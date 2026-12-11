@@ -10,14 +10,14 @@ test "marp-core render" {
   inspect(
     r.html,
     content=(
-      #|<div class="marpit"><svg data-marpit-svg="" viewBox="0 0 960 720"><foreignObject width="960" height="720"><section id="1" data-size="4:3" style="--size:4:3;">
+      #|<div class="marpit"><svg data-marpit-svg="" viewBox="0 0 960 720"><foreignObject width="960" height="720"><section id="1" data-size="4:3">
       #|<h1 is="marp-h1" data-auto-scaling id="hello">Hello </h1>
       #|<p>line1<br />
       #|line2 <b>bold</b> &lt;x-y&gt;t&lt;/x-y&gt;</p>
       #|<div title="a&quot;b">
       #|<h2 id="hello-1">Hello</h2>
       #|</div>
-      #|<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-js">let a = 1 &lt; 2
+      #|<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-js"><span class="hljs-keyword">let</span> a = <span class="hljs-number">1</span> &lt; <span class="hljs-number">2</span>
       #|</code></pre>
       #|</section>
       #|</foreignObject></svg></div>

@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/marp.mbt/math"
+
+// Values
+pub fn escape_html(String) -> String
+
+pub fn katex_css(font_path? : String) -> String
+
+pub fn katex_css_relative() -> String
+
+pub fn katex_render(String, display~ : Bool, macros? : Map[String, String]) -> String
+
+pub let katex_version : String
+
+pub let mathjax_css : String
+
+pub fn mathjax_render(String, display~ : Bool) -> String?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

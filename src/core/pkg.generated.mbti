@@ -12,6 +12,10 @@ pub fn default_html_allow_list() -> Map[String, Array[(String, AttrRule)]]
 
 pub let default_theme_css : String
 
+pub fn emoji_css(EmojiOptions) -> String?
+
+pub fn emoji_defs() -> Map[String, String]
+
 pub fn escape_attr_value(String) -> String
 
 pub fn friendly_attr_value(String) -> String
@@ -23,6 +27,8 @@ pub fn github_slugify(String) -> String
 pub fn replace_custom_element_tags(String) -> String
 
 pub let twemoji_css : String
+
+pub fn twemoji_parse(String, EmojiOptions) -> String
 
 pub let uncover_theme_css : String
 
@@ -40,6 +46,21 @@ pub(all) enum AttrRule {
   Deny
   Sanitize((String) -> String)
 }
+
+#derive(Eq)
+pub(all) enum EmojiMode {
+  EmojiOff
+  EmojiOn
+  EmojiTwemoji
+}
+
+pub(all) struct EmojiOptions {
+  shortcode : EmojiMode
+  unicode : EmojiMode
+  twemoji_base : String?
+  twemoji_ext : String
+}
+pub fn EmojiOptions::default() -> Self
 
 pub(all) enum HTMLOption {
   HTMLDisabled
@@ -65,8 +86,24 @@ pub(all) struct MarpOptions {
   script : ScriptOption
   slug : Bool
   breaks : Bool
+  emoji : EmojiOptions
+  math : MathOptions
 }
 pub fn MarpOptions::default() -> Self
+
+#derive(Eq)
+pub(all) enum MathLibrary {
+  MathJax
+  KaTeX
+}
+
+pub(all) struct MathOptions {
+  enabled : Bool
+  lib : MathLibrary?
+  katex_font_path : String??
+  katex_macros : Map[String, String]
+}
+pub fn MathOptions::default() -> Self
 
 pub(all) enum ScriptOption {
   ScriptDisabled

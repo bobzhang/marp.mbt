@@ -20,4 +20,7 @@ import {
   "moonbit-community/cmark@0.4.19",
   "moonbit-community/yaml@0.0.10",
   "moonbitlang/regexp@0.3.7",
+  "moonbit-community/unicode-data@0.7.1",
+  "moonbit-community/punycode@0.7.1",
+  "kokic/katex-parser@0.7.5",
 }

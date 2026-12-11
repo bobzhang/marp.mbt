@@ -1,0 +1,49 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/marp.mbt/jsregex"
+
+// Values
+
+// Errors
+pub suberror RegexError {
+  RegexError(String)
+}
+pub impl Show for RegexError
+
+// Types and methods
+pub struct Match {
+  input : String
+  index : Int32
+  end : Int32
+  // private fields
+}
+pub fn Match::group(Self, Int32) -> String?
+pub fn Match::group_end(Self, Int32) -> Int32
+pub fn Match::group_start(Self, Int32) -> Int32
+pub fn Match::length(Self) -> Int32
+pub fn Match::matched(Self) -> String
+pub fn Match::named(Self, String) -> String?
+
+pub struct Regex {
+  source : String
+  flags : String
+  global : Bool
+  sticky : Bool
+  ignore_case : Bool
+  multiline : Bool
+  dot_all : Bool
+  unicode : Bool
+  // private fields
+}
+pub fn Regex::exec(Self, String, start? : Int32) -> Match?
+pub fn Regex::find_all(Self, String) -> Array[Match]
+pub fn Regex::group_count(Self) -> Int32
+pub fn Regex::group_names(Self) -> Map[String, Int32]
+pub fn Regex::is_match(Self, String) -> Bool
+pub fn Regex::match_at(Self, String, Int32) -> Match?
+pub fn Regex::new(String, flags? : String) -> Self raise RegexError
+pub fn Regex::replace_by(Self, String, (Match) -> String, all? : Bool) -> String
+pub fn Regex::split(Self, String) -> Array[String?]
+
+// Type aliases
+
+// Traits

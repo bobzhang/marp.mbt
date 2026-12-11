@@ -287,6 +287,10 @@ fn plugin_parse_directives(md : Marpit) -> Unit {
 
 ///|
 fn plugin_apply_directives(md : Marpit) -> Unit {
+  // Upstream takes this list when the plugin is installed, so custom
+  // directives defined later (marp-core's `size`, marp-cli's `transition`,
+  // metadata directives) are not mirrored into data attributes / CSS vars.
+  let directive_names = md.custom_directive_keys() + builtin_directive_names()
   md.rule_after("marpit_directives_parse", "marpit_directives_apply", fn(
     m,
     state,
@@ -294,7 +298,6 @@ fn plugin_apply_directives(md : Marpit) -> Unit {
     if state.inline_mode {
       return
     }
-    let directive_names = m.custom_directive_keys() + builtin_directive_names()
     let mut page = 0
     let for_total = []
     for t in state.tokens {
