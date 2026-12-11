@@ -9,6 +9,11 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/websocket",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/process",
 }
 
 import {

@@ -17,7 +17,7 @@ pub let builtin_transitions : Map[String, String]
 
 pub let cli_version : String
 
-pub fn convert_html(EngineOptions, TemplateKind, String, base? : String) -> (String, Rendered) raise
+pub fn convert_html(EngineOptions, TemplateKind, String, base? : String, notify_ws? : String) -> (String, Rendered) raise
 
 pub fn error(String) -> Unit
 
@@ -51,13 +51,15 @@ pub fn path_relative(String, String) -> String
 
 pub fn path_resolve(String, String) -> String
 
-pub fn render_bare(Rendered, base? : String) -> String
+pub fn render_bare(Rendered, base? : String, notify_ws? : String) -> String
 
-pub fn render_bespoke(Rendered, BespokeOptions, base? : String) -> String
+pub fn render_bespoke(Rendered, BespokeOptions, base? : String, notify_ws? : String) -> String
 
 pub fn render_with_engine(EngineOptions, TemplateKind, String) -> Rendered raise
 
 pub async fn run(Array[String]) -> Int32
+
+pub fn sha256_hex(String) -> String
 
 pub let version : String
 

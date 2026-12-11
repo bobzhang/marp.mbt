@@ -487,11 +487,12 @@ pub fn convert_html(
   template : TemplateKind,
   markdown : String,
   base? : String,
+  notify_ws? : String,
 ) -> (String, Rendered) raise {
   let rendered = render_with_engine(opts, template, markdown)
   let html = match template {
-    Bare => render_bare(rendered, base?)
-    Bespoke(b) => render_bespoke(rendered, b, base?)
+    Bare => render_bare(rendered, base?, notify_ws?)
+    Bespoke(b) => render_bespoke(rendered, b, base?, notify_ws?)
   }
   (html, rendered)
 }

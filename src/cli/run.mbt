@@ -525,10 +525,10 @@ async fn run_inner(argv : Array[String]) -> Int32 {
   let unsupported = fn(name : String) {
     args.get_bool(name) == Some(true) || conf.bool(name) == Some(true)
   }
-  for name in ["pdf", "pptx", "watch", "server", "preview"] {
+  for name in ["pdf", "pptx"] {
     if unsupported(name) {
       raise CliError(
-        "--\{name} is not supported yet by marp.mbt (HTML and notes outputs only).",
+        "--\{name} is not supported yet by marp.mbt (HTML and notes outputs only; no browser integration).",
         code=1,
       )
     }
@@ -598,9 +598,25 @@ async fn run_inner(argv : Array[String]) -> Int32 {
     t => raise CliError("Template \"\{t}\" is not found.", code=1)
   }
   // Input directory
+  let server_mode = args.get_bool("server") == Some(true) ||
+    conf.bool("server") == Some(true)
   let input_dir = match args.get_string("input-dir") {
     Some(d) => Some(path_resolve(cwd, d))
-    None => conf.path("inputDir")
+    None =>
+      match conf.path("inputDir") {
+        Some(d) => Some(d)
+        // Fallback to input arguments in server mode
+        None if server_mode => {
+          if args.files.length() > 1 {
+            raise CliError(
+              "Server mode have to specify just one directory.",
+              code=1,
+            )
+          }
+          args.files.get(0).map(f => path_resolve(cwd, f))
+        }
+        None => None
+      }
   }
   if input_dir is Some(d) && !(file_kind(d) is Some(Directory)) {
     raise CliError(
@@ -717,27 +733,39 @@ async fn run_inner(argv : Array[String]) -> Int32 {
     Some(u) => Some(u)
     None => conf.str("baseUrl")
   }
-  // Find files
-  let files : Array[InputFile] = []
-  match input_dir {
-    Some(dir) => {
-      if args.files.length() > 0 {
-        error("Cannot pass files together with input directory.")
-        return 1
-      }
-      for f in find_paths(cwd, [dir], markdown_extensions) {
-        files.push({ path: Some(f), input_dir: Some(dir), })
-      }
-    }
-    None => {
-      if args.get_bool("stdin") == Some(true) {
-        files.push({ path: None, input_dir: None, })
-      }
-      for f in find_paths(cwd, args.files, markdown_extensions) {
-        files.push({ path: Some(f), input_dir: None, })
-      }
-    }
+  let watch = args.get_bool("watch") == Some(true) ||
+    conf.bool("watch") == Some(true)
+  let server = args.get_bool("server") == Some(true) ||
+    conf.bool("server") == Some(true)
+  let preview = args.get_bool("preview") == Some(true) ||
+    conf.bool("preview") == Some(true)
+  let job : Job = {
+    cwd,
+    patterns: if server {
+      []
+    } else {
+      args.files
+    },
+    input_dir,
+    stdin: args.get_bool("stdin"),
+    output,
+    notes,
+    template,
+    engine_opts,
+    base_url,
+    theme_files: css_files,
+    theme_override_path: match theme_arg {
+      Some((_, path, _, _)) if theme_override is Some(_) &&
+        !(file_kind(path) is (None | Some(Directory))) => Some(path)
+      _ => None
+    },
+    watch: watch || server || preview,
+    notifier: None,
   }
+  if server {
+    return job.serve(preview~)
+  }
+  let files = job.find_files(args.files.length() > 0)
   if files.is_empty() {
     if args.files.length() > 0 {
       warn("Not found processable Markdown file(s).\n")
@@ -754,59 +782,14 @@ async fn run_inner(argv : Array[String]) -> Int32 {
       code=1,
     )
   }
+  if job.watch {
+    return job.watch_and_convert(files, preview~)
+  }
   let n = files.length()
   info("Converting \{n} markdown\{if n > 1 { "s" } else { "" }}...")
   flush_log()
   for file in files {
-    let markdown = match file.path {
-      Some(p) => @fs.read_text(p)
-      None => @utf8.decode(@stdio.stdin.read_all())
-    }
-    let (result, ext) = if notes {
-      let rendered = render_with_engine(engine_opts, Bare, markdown) catch {
-        e => raise CliError("Failed converting Markdown. (\{e})", code=1)
-      }
-      match notes_text(rendered.comments) {
-        Some(t) => (t, "txt")
-        None => {
-          let name = match file.path {
-            Some(p) => display_path(cwd, p)
-            None => "<stdin>"
-          }
-          warn("\{name} contains no notes.")
-          ("", "txt")
-        }
-      }
-    } else {
-      let (html, _) = convert_html(
-        engine_opts,
-        template,
-        markdown,
-        base?=base_url,
-      ) catch {
-        e => raise CliError("Failed converting Markdown. (\{e})", code=1)
-      }
-      (html, "html")
-    }
-    let input_name = match file.path {
-      Some(p) => display_path(cwd, p)
-      None => "<stdin>"
-    }
-    match output_for(cwd, file, output, ext) {
-      ToStdout => {
-        write_stdout(result)
-        info("\{input_name} => <stdout>")
-      }
-      ToFile(out) => {
-        let out = path_resolve(cwd, out)
-        let dir = path_dirname(out)
-        if path_dirname(dir) != dir {
-          @fs.mkdir(dir, recursive=true, allow_existing=true)
-        }
-        @fs.write_text(out, result)
-        info("\{input_name} => \{display_path(cwd, out)}")
-      }
-    }
+    job.convert_file(file) |> ignore
     flush_log()
   }
   0

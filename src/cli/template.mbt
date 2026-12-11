@@ -118,13 +118,28 @@ fn layout_head(meta : TemplateMeta, base : String?) -> StringBuilder {
 
 ///|
 /// bare.pug
-pub fn render_bare(rendered : Rendered, base? : String) -> String {
+pub fn render_bare(
+  rendered : Rendered,
+  base? : String,
+  notify_ws? : String,
+) -> String {
   let n = layout_head(rendered.meta, base)
   n.write_string("<style media=\"screen\">\{bare_css}</style>")
   n.write_string("<style>\{rendered.css}</style></head><body>")
   n.write_string(rendered.html)
+  write_watch_js(n, notify_ws)
   n.write_string("</body></html>")
   n.to_string()
+}
+
+///|
+/// layout.pug's `watchJs` script (`watchJs(notifyWS)` in templates/index.ts).
+fn write_watch_js(n : StringBuilder, notify_ws : String?) -> Unit {
+  if notify_ws is Some(ws) {
+    n.write_string(
+      "<script>window.__marpCliWatchWS=\{Json::string(ws).stringify()};\{watch_js}</script>",
+    )
+  }
 }
 
 ///|
@@ -145,6 +160,7 @@ pub fn render_bespoke(
   rendered : Rendered,
   opts : BespokeOptions,
   base? : String,
+  notify_ws? : String,
 ) -> String {
   let n = layout_head(rendered.meta, base)
   n.write_string("<style>\{bespoke_css}</style>")
@@ -175,6 +191,7 @@ pub fn render_bespoke(
     }
   }
   n.write_string("<script>\{bespoke_js}</script>")
+  write_watch_js(n, notify_ws)
   n.write_string("</body></html>")
   n.to_string()
 }
