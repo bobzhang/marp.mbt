@@ -1,0 +1,90 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/marp.mbt/core"
+
+import {
+  "bobzhang/marp.mbt/marpit",
+}
+
+// Values
+pub let browser_script : String
+
+pub fn default_html_allow_list() -> Map[String, Array[(String, AttrRule)]]
+
+pub let default_theme_css : String
+
+pub fn escape_attr_value(String) -> String
+
+pub fn friendly_attr_value(String) -> String
+
+pub let gaia_theme_css : String
+
+pub fn github_slugify(String) -> String
+
+pub fn replace_custom_element_tags(String) -> String
+
+pub let twemoji_css : String
+
+pub let uncover_theme_css : String
+
+pub let version : String
+
+pub fn xss_escape_html(String) -> String
+
+pub fn xss_process(XssOptions, String) -> String
+
+// Errors
+
+// Types and methods
+pub(all) enum AttrRule {
+  Allow
+  Deny
+  Sanitize((String) -> String)
+}
+
+pub(all) enum HTMLOption {
+  HTMLDisabled
+  HTMLEnabled
+  HTMLAllow(Map[String, Array[(String, AttrRule)]])
+}
+
+pub(all) struct Marp {
+  marpit : @marpit.Marpit
+  options : MarpOptions
+  mut size : String?
+  restore_themes : Array[@marpit.Theme]
+  mut restore_default : @marpit.Theme?
+}
+pub fn Marp::new(options? : MarpOptions) -> Self
+pub fn Marp::render(Self, String) -> @marpit.RenderResult raise
+pub fn Marp::theme_set(Self) -> @marpit.ThemeSet
+
+pub(all) struct MarpOptions {
+  marpit : @marpit.Options
+  html : HTMLOption
+  minify_css : Bool
+  script : ScriptOption
+  slug : Bool
+  breaks : Bool
+}
+pub fn MarpOptions::default() -> Self
+
+pub(all) enum ScriptOption {
+  ScriptDisabled
+  ScriptInline(nonce~ : String?)
+  ScriptCdn(nonce~ : String?)
+}
+
+pub(all) struct XssOptions {
+  allow_list : Map[String, Array[String]]
+  on_ignore_tag : (String, String, Bool) -> String?
+  on_ignore_tag_attr : (String, String, String) -> String?
+  safe_attr_value : (String, String, String) -> String
+  escape_html : (String) -> String
+  allow_comment_tag : Bool
+}
+pub fn XssOptions::new(allow_list? : Map[String, Array[String]], on_ignore_tag? : (String, String, Bool) -> String?, on_ignore_tag_attr? : (String, String, String) -> String?, safe_attr_value? : (String, String, String) -> String, escape_html? : (String) -> String, allow_comment_tag? : Bool) -> Self
+
+// Type aliases
+pub type HTMLAllowList = Map[String, Array[(String, AttrRule)]]
+
+// Traits

@@ -1,0 +1,16 @@
+import {
+  "bobzhang/marp.mbt/markdown" @md,
+  "bobzhang/marp.mbt/marpit",
+  "bobzhang/marp.mbt/core",
+  "bobzhang/marp.mbt/yaml",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
+}
+
+import {
+  "moonbitlang/core/debug",
+} for "test"

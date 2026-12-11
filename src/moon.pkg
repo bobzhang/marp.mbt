@@ -1,0 +1,6 @@
+import {
+  "bobzhang/marp.mbt/cli",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")

@@ -1,0 +1,230 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/marp.mbt/marpit"
+
+import {
+  "bobzhang/marp.mbt/css",
+  "bobzhang/marp.mbt/markdown",
+  "moonbitlang/core/json",
+  "moonbitlang/regexp",
+}
+
+// Values
+pub fn apply_builtin_global(String, @json.Json, (String) -> Bool) -> Map[String, @json.Json]?
+
+pub fn apply_builtin_local(String, @json.Json) -> Map[String, @json.Json]?
+
+pub fn build_selector(Array[Element]) -> String
+
+pub fn builtin_directive_names() -> Array[String]
+
+pub fn convert_loose(String, Array[String]) -> String
+
+pub fn extract_front_matter(String) -> (String, String)?
+
+pub let global_directive_names : Array[String]
+
+pub fn increase_root_specificity(String) -> String
+
+pub fn js_number_string(Double) -> String
+
+pub fn js_string(@json.Json) -> String
+
+pub fn js_truthy(@json.Json) -> Bool
+
+pub fn kebab_case(String) -> String
+
+pub let local_directive_names : Array[String]
+
+pub let marpit_container : Element
+
+pub fn parse_yaml_directives(String, Array[String]?) -> Map[String, @json.Json]?
+
+pub let pseudo_class : String
+
+pub fn re(String, flags? : String) -> @regexp.Regexp
+
+pub fn re_match(String, String, flags? : String) -> Array[String?]?
+
+pub fn re_replace_all(String, String, (Array[String?]) -> String, flags? : String) -> String
+
+pub fn re_split_keep(String, String) -> Array[String]
+
+pub fn re_test(String, String, flags? : String) -> Bool
+
+pub fn replace_ident(String, String, String) -> String
+
+pub fn replace_rem(String) -> String
+
+pub fn replace_root_selector(String, String) -> String
+
+pub let root_font_size_custom_prop : String
+
+pub let scaffold_theme : Theme
+
+pub fn[T] split_by(Array[T], (T) -> Bool, keep_split_value? : Bool) -> Array[Array[T]]
+
+pub fn starts_with_ident(String, String) -> Bool
+
+// Errors
+pub suberror MarpitError {
+  MarpitError(String)
+}
+
+// Types and methods
+pub(all) enum ContainerQuery {
+  Off
+  On
+  Names(Array[String])
+}
+
+pub(all) struct CoreRule {
+  name : String
+  f : (Marpit, State) -> Unit raise
+}
+
+pub(all) struct Element {
+  tag : String
+  attrs : Array[(String, String)]
+}
+pub fn Element::get(Self, String) -> String?
+
+pub(all) struct InlineRule {
+  name : String
+  f : (Marpit, Array[@markdown.Token]) -> Unit raise
+}
+
+pub(all) struct InlineSVGOptions {
+  enabled : Bool
+  backdrop_selector : Bool
+}
+
+pub struct InlineStyle {
+  decls : Map[String, String]
+}
+pub fn InlineStyle::delete(Self, String) -> Self
+pub fn InlineStyle::from_pairs(Array[(String, String)]) -> Self
+pub fn InlineStyle::new(init? : String) -> Self
+pub fn InlineStyle::set(Self, String, String) -> Self
+pub fn InlineStyle::to_string(Self) -> String
+pub impl Show for InlineStyle
+
+pub(all) struct Marpit {
+  options : Options
+  theme_set : ThemeSet
+  custom_global : Map[String, (@json.Json) -> Map[String, @json.Json]]
+  custom_local : Map[String, (@json.Json) -> Map[String, @json.Json]]
+  renderer : @markdown.Renderer
+  core_rules : Array[CoreRule]
+  inline_rules : Array[InlineRule]
+  mut pack_options_hook : ((Marpit, PackOptions) -> PackOptions)?
+  mut linkify : Bool
+  mut html : Bool
+  mut last_global_directives : Map[String, @json.Json]
+  mut last_comments : Array[Array[String]]
+  mut last_slide_tokens : Array[Array[@markdown.Token]]
+  mut last_styles : Array[String]
+  mut front_matter : Map[String, @json.Json]?
+  mut uniq_seed : UInt32
+}
+pub fn Marpit::custom_directive_keys(Self) -> Array[String]
+pub fn Marpit::generate_uniq_key(Self, length? : Int32) -> String
+pub fn Marpit::inline_rule_push(Self, String, (Self, Array[@markdown.Token]) -> Unit raise) -> Unit
+pub fn Marpit::inline_svg_options(Self) -> InlineSVGOptions
+pub fn Marpit::last_theme(Self) -> String?
+pub fn Marpit::new(options? : Options) -> Self
+pub fn Marpit::parse(Self, String) -> Array[@markdown.Token] raise
+pub fn Marpit::parse_comment(Self, @markdown.Token) -> Unit
+pub fn Marpit::parse_inline(Self, String) -> Array[@markdown.Token] raise
+pub fn Marpit::process_inline(Self, Array[@markdown.Token]) -> Unit raise
+pub fn Marpit::render(Self, String) -> RenderResult raise
+pub fn Marpit::render_markdown(Self, String) -> (String, Array[String]) raise
+pub fn Marpit::render_style(Self, String?) -> String raise
+pub fn Marpit::rule_after(Self, String, String, (Self, State) -> Unit raise) -> Unit
+pub fn Marpit::rule_before(Self, String, String, (Self, State) -> Unit raise) -> Unit
+pub fn Marpit::rule_push(Self, String, (Self, State) -> Unit raise) -> Unit
+pub fn Marpit::theme_set_pack_options(Self) -> PackOptions
+
+pub(all) struct Options {
+  anchor : Bool
+  anchor_fn : ((Int32) -> String)?
+  container : Array[Element]
+  css_container_query : ContainerQuery
+  css_nesting : Bool
+  heading_divider : @json.Json
+  lang : String?
+  loose_yaml : Bool
+  printable : Bool
+  slide_container : Array[Element]
+  inline_svg : InlineSVGOptions
+}
+pub fn Options::default() -> Self
+
+pub(all) struct PackOptions {
+  after : String?
+  before : String?
+  containers : Array[Element]
+  container_query : ContainerQuery
+  inline_svg : InlineSVGOptions
+  printable : Bool
+}
+pub fn PackOptions::default() -> Self
+
+pub(all) struct RenderResult {
+  html : String
+  html_array : Array[String]
+  css : String
+  comments : Array[Array[String]]
+}
+
+pub(all) struct State {
+  mut tokens : Array[@markdown.Token]
+  mut src : String
+  inline_mode : Bool
+  flags : Map[String, String]
+}
+
+pub(all) struct Theme {
+  name : String?
+  css : String
+  meta : Map[String, @json.Json]
+  import_rules : Array[String]
+  width : String?
+  height : String?
+}
+pub fn Theme::from_css(String, meta_type? : Map[String, Bool], css_nesting? : Bool, skip_validation? : Bool) -> Self raise
+pub fn Theme::height_pixel(Self) -> Double?
+pub fn Theme::width_pixel(Self) -> Double?
+
+pub(all) enum ThemeProp {
+  Width
+  Height
+  WidthPixel
+  HeightPixel
+}
+
+pub(all) struct ThemeSet {
+  themes : Map[String, Theme]
+  mut default : Theme?
+  meta_type : Map[String, Bool]
+  css_nesting : Bool
+  plugins : Array[(@css.Node) -> Unit raise]
+}
+pub fn ThemeSet::add(Self, String) -> Theme raise
+pub fn ThemeSet::add_theme(Self, Theme) -> Unit raise
+pub fn ThemeSet::clear(Self) -> Unit
+pub fn ThemeSet::delete(Self, String) -> Bool
+pub fn ThemeSet::get(Self, String?) -> Theme?
+pub fn ThemeSet::get_or_default(Self, String?) -> Theme
+pub fn ThemeSet::get_theme_meta(Self, Theme?, String) -> @json.Json?
+pub fn ThemeSet::get_theme_prop(Self, Theme?, ThemeProp) -> String?
+pub fn ThemeSet::has(Self, String) -> Bool
+pub fn ThemeSet::new(css_nesting? : Bool) -> Self
+pub fn ThemeSet::pack(Self, String?, PackOptions) -> String raise
+pub fn ThemeSet::resolve_import(Self, Theme, imported? : Array[String]) -> Array[Theme] raise
+pub fn ThemeSet::size(Self) -> Int32
+pub fn ThemeSet::use_plugin(Self, (@css.Node) -> Unit raise) -> Self
+
+// Type aliases
+pub type Directives = Map[String, @json.Json]
+
+// Traits

@@ -1,0 +1,7 @@
+import {
+  "bobzhang/marp.mbt/markdown" @md,
+  "bobzhang/marp.mbt/css",
+  "bobzhang/marp.mbt/yaml",
+  "moonbitlang/regexp",
+  "moonbitlang/core/string",
+}

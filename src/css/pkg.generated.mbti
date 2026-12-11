@@ -1,0 +1,153 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/marp.mbt/css"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn cssesc_identifier(String) -> String
+
+pub fn desugar_nesting(Node) -> Unit
+
+pub fn expand_is_pseudo_class(Node) -> Unit
+
+pub fn js_trim(String) -> String
+
+pub fn list_comma(String) -> Array[String]
+
+pub fn list_space(String) -> Array[String]
+
+pub fn list_split(String, Array[Char], Bool) -> Array[String]
+
+pub fn minify(Node) -> String
+
+pub fn minify_in_place(Node) -> Unit
+
+pub fn minify_value(String) -> String
+
+pub fn parse(String) -> Node raise CssSyntaxError
+
+pub fn postcss_nesting_rule(Node) -> Unit
+
+pub fn stringify(Node) -> String
+
+// Errors
+pub(all) suberror CssSyntaxError {
+  CssSyntaxError(reason~ : String, line~ : Int32, column~ : Int32)
+}
+pub fn CssSyntaxError::message(Self) -> String
+pub fn CssSyntaxError::reason(Self) -> String
+pub impl Show for CssSyntaxError
+
+// Types and methods
+pub(all) struct Node {
+  kind : NodeKind
+  mut selector : String
+  mut name : String
+  mut params : String
+  mut prop : String
+  mut value : String
+  mut important : Bool
+  mut text : String
+  mut nodes : Array[Node]?
+  mut parent : Node?
+  mut raws : Raws
+  // private fields
+}
+pub fn Node::after(Self, Array[Self]) -> Unit
+pub fn Node::after_node(Self, Self) -> Unit
+pub fn Node::after_str(Self, String) -> Unit raise CssSyntaxError
+pub fn Node::append(Self, Array[Self]) -> Unit
+pub fn Node::append_node(Self, Self) -> Unit
+pub fn Node::append_str(Self, String) -> Unit raise CssSyntaxError
+pub fn Node::at_rule(name~ : String, params? : String, nodes? : Array[Self]) -> Self
+pub fn Node::before(Self, Array[Self]) -> Unit
+pub fn Node::before_node(Self, Self) -> Unit
+pub fn Node::before_str(Self, String) -> Unit raise CssSyntaxError
+pub fn Node::children(Self) -> Array[Self]
+pub fn Node::clone(Self, selector? : String, name? : String, params? : String, prop? : String, value? : String, important? : Bool, text? : String, raws? : Raws, nodes? : Array[Self]) -> Self
+pub fn Node::clone_after(Self) -> Self
+pub fn Node::clone_before(Self) -> Self
+pub fn Node::comment(String) -> Self
+pub fn Node::decl(prop~ : String, value~ : String, important? : Bool) -> Self
+pub fn Node::each(Self, (Self) -> Unit raise?) -> Unit raise?
+pub fn Node::each_until(Self, (Self, Int32) -> Bool raise?) -> Bool raise?
+pub fn Node::first(Self) -> Self?
+pub fn Node::index_of(Self, Self) -> Int32
+pub fn Node::insert_after(Self, Self, Array[Self]) -> Unit
+pub fn Node::insert_after_node(Self, Self, Self) -> Unit
+pub fn Node::insert_after_str(Self, Self, String) -> Unit raise CssSyntaxError
+pub fn Node::insert_before(Self, Self, Array[Self]) -> Unit
+pub fn Node::insert_before_node(Self, Self, Self) -> Unit
+pub fn Node::insert_before_str(Self, Self, String) -> Unit raise CssSyntaxError
+pub fn Node::last(Self) -> Self?
+pub fn Node::next(Self) -> Self?
+pub fn Node::prepend(Self, Array[Self]) -> Unit
+pub fn Node::prepend_node(Self, Self) -> Unit
+pub fn Node::prepend_str(Self, String) -> Unit raise CssSyntaxError
+pub fn Node::prev(Self) -> Self?
+pub fn Node::raw(Self, String, detect? : String) -> String
+pub fn Node::remove(Self) -> Unit
+pub fn Node::remove_all(Self) -> Unit
+pub fn Node::remove_child(Self, Self) -> Unit
+pub fn Node::replace_with(Self, Array[Self]) -> Unit
+pub fn Node::replace_with_str(Self, String) -> Unit raise CssSyntaxError
+pub fn Node::root() -> Self
+pub fn Node::rule(selector? : String, nodes? : Array[Self]) -> Self
+pub fn Node::rule_with_selectors(Array[String], nodes? : Array[Self]) -> Self
+pub fn Node::same(Self, Self) -> Bool
+pub fn Node::selectors(Self) -> Array[String]
+pub fn Node::set_selectors(Self, Array[String]) -> Unit
+pub fn Node::to_string(Self) -> String
+pub fn Node::top(Self) -> Self
+pub fn Node::walk(Self, (Self) -> Unit raise?) -> Unit raise?
+pub fn Node::walk_at_rules(Self, (Self) -> Unit raise?) -> Unit raise?
+pub fn Node::walk_at_rules_name(Self, String, (Self) -> Unit raise?) -> Unit raise?
+pub fn Node::walk_comments(Self, (Self) -> Unit raise?) -> Unit raise?
+pub fn Node::walk_decls(Self, (Self) -> Unit raise?) -> Unit raise?
+pub fn Node::walk_decls_by(Self, (String) -> Bool, (Self) -> Unit raise?) -> Unit raise?
+pub fn Node::walk_decls_prop(Self, String, (Self) -> Unit raise?) -> Unit raise?
+pub fn Node::walk_rules(Self, (Self) -> Unit raise?) -> Unit raise?
+pub fn Node::walk_rules_by(Self, (String) -> Bool, (Self) -> Unit raise?) -> Unit raise?
+pub fn Node::walk_until(Self, (Self) -> Bool raise?) -> Bool raise?
+pub impl Show for Node
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NodeKind {
+  Root
+  Rule
+  AtRule
+  Decl
+  Comment
+}
+pub impl Show for NodeKind
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RawValue {
+  value : String
+  raw : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Raws {
+  mut before : String?
+  mut after : String?
+  mut between : String?
+  mut semicolon : Bool?
+  mut after_name : String?
+  mut left : String?
+  mut right : String?
+  mut important : String?
+  mut own_semicolon : String?
+  mut indent : String?
+  mut selector : RawValue?
+  mut value : RawValue?
+  mut params : RawValue?
+}
+pub fn Raws::copy(Self) -> Self
+pub fn Raws::new() -> Self
+
+// Type aliases
+
+// Traits

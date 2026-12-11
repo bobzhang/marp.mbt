@@ -1,0 +1,141 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/marp.mbt/cli"
+
+import {
+  "bobzhang/marp.mbt/core",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub let bare_css : String
+
+pub let bespoke_css : String
+
+pub let bespoke_js : String
+
+pub let builtin_transitions : Map[String, String]
+
+pub let cli_version : String
+
+pub fn convert_html(EngineOptions, TemplateKind, String, base? : String) -> (String, Rendered) raise
+
+pub fn error(String) -> Unit
+
+pub fn glob_match(String, String) -> Bool
+
+pub fn help_text() -> String
+
+pub fn info(String) -> Unit
+
+pub fn is_dynamic_pattern(String) -> Bool
+
+pub fn keywords_as_array(@json.Json) -> Array[String]?
+
+pub fn notes_text(Array[Array[String]]) -> String?
+
+pub fn parse_args(Array[String]) -> Args raise CliError
+
+pub fn path_basename(String) -> String
+
+pub fn path_dirname(String) -> String
+
+pub fn path_extname(String) -> String
+
+pub fn path_is_absolute(String) -> Bool
+
+pub fn path_join(String, String) -> String
+
+pub fn path_normalize(String) -> String
+
+pub fn path_relative(String, String) -> String
+
+pub fn path_resolve(String, String) -> String
+
+pub fn render_bare(Rendered, base? : String) -> String
+
+pub fn render_bespoke(Rendered, BespokeOptions, base? : String) -> String
+
+pub fn render_with_engine(EngineOptions, TemplateKind, String) -> Rendered raise
+
+pub async fn run(Array[String]) -> Int32
+
+pub let version : String
+
+pub fn warn(String) -> Unit
+
+// Errors
+pub suberror CliError {
+  CliError(String, code~ : Int32)
+}
+
+// Types and methods
+pub(all) struct Args {
+  values : Map[String, @json.Json]
+  files : Array[String]
+}
+pub fn Args::get_bool(Self, String) -> Bool?
+pub fn Args::get_string(Self, String) -> String?
+pub fn Args::get_strings(Self, String) -> Array[String]?
+
+pub(all) struct BespokeOptions {
+  osc : Bool
+  progress : Bool
+  transition : Bool
+}
+pub fn BespokeOptions::default() -> Self
+
+pub(all) struct EngineInfo {
+  mut meta : TemplateMeta
+  mut theme : String?
+  mut length : Int32
+  mut size : (Double, Double)
+  mut transition_style : String?
+}
+
+pub(all) struct EngineOptions {
+  html : @core.HTMLOption?
+  lang : String?
+  base : @core.MarpOptions
+  global_directives : GlobalDirectives
+  themes : Array[(String, String)]
+}
+
+pub(all) struct GlobalDirectives {
+  author : String?
+  description : String?
+  image : String?
+  keywords : Array[String]?
+  theme : String?
+  title : String?
+  url : String?
+}
+pub fn GlobalDirectives::empty() -> Self
+
+pub(all) struct Rendered {
+  html : String
+  css : String
+  comments : Array[Array[String]]
+  meta : TemplateMeta
+  length : Int32
+  size : (Double, Double)
+  transition_style : String?
+}
+
+pub(all) enum TemplateKind {
+  Bare
+  Bespoke(BespokeOptions)
+}
+
+pub(all) struct TemplateMeta {
+  author : String?
+  description : String?
+  image : String?
+  keywords : Array[String]?
+  title : String?
+  url : String?
+  lang : String?
+}
+
+// Type aliases
+
+// Traits

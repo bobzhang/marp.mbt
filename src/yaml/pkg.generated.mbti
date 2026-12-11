@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/marp.mbt/yaml"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn load(String) -> @json.Json raise @moonbit-community/yaml.YamlError
+
+pub fn load_failsafe(String) -> @json.Json raise @moonbit-community/yaml.YamlError
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

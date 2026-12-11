@@ -1,0 +1,148 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/marp.mbt/markdown"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn comment_content(String) -> String?
+
+pub fn encode_uri(String) -> String
+
+pub fn escape_html(String) -> String
+
+pub fn mdurl_decode(String, exclude? : String) -> String
+
+pub fn mdurl_encode(String) -> String
+
+pub fn normalize_link(String) -> String
+
+pub fn normalize_link_text(String) -> String
+
+pub fn parse(String, linkify? : Bool, html? : Bool) -> Array[Token]
+
+pub fn parse_inline(String, linkify? : Bool, html? : Bool) -> Array[Token]
+
+pub fn render_inline_as_text(Array[Token]) -> String
+
+pub fn validate_link(String) -> Bool
+
+pub fn wrap_tokens(String, String, attrs? : Array[(String, String?)], open_meta? : Meta, close_meta? : Meta, open_block? : Bool, close_block? : Bool, open_map? : (Int32, Int32), Array[Token]) -> Array[Token]
+
+// Errors
+
+// Types and methods
+pub(all) struct BackgroundImage {
+  filter : String?
+  height : String?
+  size : String?
+  url : String
+  width : String?
+  alt : String
+}
+
+pub(all) struct BackgroundMeta {
+  direction : String?
+  height : String?
+  images : Array[BackgroundImage]
+  open : Token
+  split : String?
+  split_size : String?
+  width : String?
+}
+
+pub(all) struct ImageMeta {
+  mut url : String
+  mut options : Array[ImageOption]
+  mut size : String?
+  mut width : String?
+  mut height : String?
+  mut filters : Array[(String, String)]
+  mut filter : String?
+  mut background : Bool
+  mut background_size : String?
+  mut background_split : String?
+  mut background_split_size : String?
+  mut background_direction : String?
+}
+pub fn ImageMeta::new(String) -> Self
+
+pub(all) struct ImageOption {
+  content : String
+  index : Int32
+  leading : String
+  mut consumed : Bool
+}
+
+pub(all) struct Meta {
+  mut marpit_slide : Int32?
+  mut marpit_slide_total : Int32?
+  mut marpit_slide_element : Int32?
+  mut marpit_directives : Map[String, @json.Json]?
+  mut marpit_parsed_directives : Map[String, @json.Json]?
+  mut marpit_comment_parsed : String?
+  mut marpit_header : String?
+  mut marpit_footer : String?
+  mut marpit_style_scoped : Bool
+  mut marpit_scoped_styles : ScopedStyle?
+  mut marpit_image : ImageMeta?
+  mut marpit_background : BackgroundMeta?
+  mut marpit_background_alt : String?
+  mut marpit_fragment : Int32?
+  mut marp_auto_scaling : Bool
+  mut marp_core_script_tokens : Array[Token]
+}
+pub fn Meta::new() -> Self
+
+pub(all) struct RenderOptions {
+  xhtml_out : Bool
+  breaks : Bool
+  lang_prefix : String
+  highlight : ((String, String, String) -> String)?
+}
+pub fn RenderOptions::default() -> Self
+
+pub(all) struct Renderer {
+  rules : Map[String, (Array[Token], Int32, Renderer) -> String]
+  mut options : RenderOptions
+}
+pub fn Renderer::default_fence(Self, Token) -> String
+pub fn Renderer::new(options? : RenderOptions) -> Self
+pub fn Renderer::render(Self, Array[Token]) -> String
+pub fn Renderer::render_attrs(Self, Token) -> String
+pub fn Renderer::render_inline(Self, Array[Token]) -> String
+pub fn Renderer::render_token(Self, Array[Token], Int32) -> String
+
+pub(all) struct ScopedStyle {
+  mut key : String
+  keyframe_set : Array[String]
+  mut styles : Array[String]
+}
+
+pub(all) struct Token {
+  mut type_ : String
+  mut tag : String
+  mut attrs : Array[(String, String)]
+  mut map : (Int32, Int32)?
+  mut nesting : Int32
+  mut level : Int32
+  mut children : Array[Token]?
+  mut content : String
+  mut markup : String
+  mut info : String
+  mut meta : Meta
+  mut block : Bool
+  mut hidden : Bool
+}
+pub fn Token::attr_delete(Self, String) -> Unit
+pub fn Token::attr_get(Self, String) -> String?
+pub fn Token::attr_index(Self, String) -> Int32
+pub fn Token::attr_join(Self, String, String) -> Unit
+pub fn Token::attr_push(Self, String, String) -> Unit
+pub fn Token::attr_set(Self, String, String) -> Unit
+pub fn Token::new(String, String, Int32) -> Self
+
+// Type aliases
+
+// Traits

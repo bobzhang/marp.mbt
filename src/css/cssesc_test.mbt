@@ -1,0 +1,21 @@
+///|
+test "cssesc_identifier" {
+  inspect(@css.cssesc_identifier("marpit"), content="marpit")
+  inspect(@css.cssesc_identifier("123 test"), content="\\31 23\\ test")
+  inspect(@css.cssesc_identifier("1"), content="\\31")
+  inspect(@css.cssesc_identifier("-1"), content="\\-1")
+  inspect(@css.cssesc_identifier("--x"), content="\\--x")
+  inspect(@css.cssesc_identifier("-"), content="-")
+  inspect(@css.cssesc_identifier("-a"), content="-a")
+  inspect(@css.cssesc_identifier("_x"), content="_x")
+  inspect(@css.cssesc_identifier("a b"), content="a\\ b")
+  inspect(@css.cssesc_identifier("a:b.c#d"), content="a\\:b\\.c\\#d")
+  inspect(@css.cssesc_identifier("é"), content="\\E9")
+  inspect(@css.cssesc_identifier("aé b"), content="a\\E9\\ b")
+  inspect(@css.cssesc_identifier("éa"), content="\\E9 a")
+  inspect(@css.cssesc_identifier("ég"), content="\\E9g")
+  inspect(@css.cssesc_identifier("a\tb"), content="a\\9 b")
+  inspect(@css.cssesc_identifier("😀"), content="\\1F600")
+  inspect(@css.cssesc_identifier("a\\b"), content="a\\\\b")
+  inspect(@css.cssesc_identifier(""), content="")
+}
