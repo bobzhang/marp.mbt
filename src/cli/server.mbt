@@ -197,11 +197,19 @@ async fn Job::serve_markdown(
     })
     .collect()
   let has = (k : String) => keys.contains(k)
-  if has("pdf") || has("pptx") || has("png") || has("jpg") || has("jpeg") {
-    conn.send_response(503, "Service Unavailable")
-    conn.text.write(
-      "Error: Conversion into PDF, PPTX and images is not supported yet by marp.mbt.",
-    )
+  let output : BrowserOutput? = if has("pdf") {
+    Some(Pdf)
+  } else if has("pptx") {
+    Some(Pptx)
+  } else if has("png") {
+    Some(Image(Png, pages=false))
+  } else if has("jpg") || has("jpeg") {
+    Some(Image(Jpeg, pages=false))
+  } else {
+    None
+  }
+  if output is Some(out) {
+    self.serve_with_browser(conn, path, out)
     return
   }
   let notes = has("txt") || has("notes")
@@ -228,6 +236,61 @@ async fn Job::serve_markdown(
       }
       conn.send_response(200, "OK", extra_headers={ "Content-Type": ty })
       conn.text.write(content)
+    }
+    Err(e) => {
+      let msg = failure_message(e)
+      error(msg)
+      flush_log()
+      conn.send_response(503, "Service Unavailable")
+      conn.text.write("Error: \{msg}")
+    }
+  }
+}
+
+///|
+/// Answers `?pdf`, `?pptx`, `?png` and `?jpeg` queries.
+async fn Job::serve_with_browser(
+  self : Job,
+  conn : @http.ServerConnection,
+  path : String,
+  output : BrowserOutput,
+) -> Unit {
+  let job = {
+    ..self,
+    notes: false,
+    browser_convert: Some({ ..self.browser_defaults, output, }),
+  }
+  let file : InputFile = { path: Some(path), input_dir: self.input_dir, }
+  let result = try {
+    let markdown = @fs.read_text(path)
+    let (ext, data, _) = job.browser_outputs(file, markdown)
+    info("\{self.input_name(file)} processed.")
+    flush_log()
+    Ok((ext, data[0]))
+  } catch {
+    e => Err(e)
+  }
+  match result {
+    Ok((ext, data)) => {
+      let headers : Map[@http.CaseInsensitiveString, String] = {
+        "Content-Type": match ext {
+          "pdf" => "application/pdf"
+          "pptx" =>
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+          "png" => "image/png"
+          _ => "image/jpeg"
+        },
+      }
+      if ext == "pptx" {
+        let base = path_basename(path)
+        let stem = base.unsafe_substring(
+          start=0,
+          end=base.length() - path_extname(base).length(),
+        )
+        headers["Content-Disposition"] = "attachment; filename=\"\{stem}.pptx\""
+      }
+      conn.send_response(200, "OK", extra_headers=headers)
+      conn.write(data)
     }
     Err(e) => {
       let msg = failure_message(e)
@@ -341,6 +404,8 @@ async fn Job::serve(self : Job, preview~ : Bool) -> Int32 {
   info("[Server mode] Start server listened at \{url}/ ...")
   flush_log()
   @async.with_task_group(group => {
+    self.group = Some(group)
+    defer @async.protect_from_cancel(() => self.close_browser())
     group.spawn_bg(no_wait=true, () => {
       server.run_forever(allow_failure=true, (request, conn) => {
         self.handle_request(root, request, conn)

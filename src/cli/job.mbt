@@ -21,6 +21,14 @@ priv struct Job {
   /// Whether converted HTML observes the watch notifier.
   watch : Bool
   mut notifier : Notifier?
+  /// PDF, PPTX and image conversion options.
+  browser_convert : BrowserConvertOptions?
+  /// Browser options also used by the server's `?pdf`, `?png`... queries.
+  browser_defaults : BrowserConvertOptions
+  /// The browser shared by all conversions, launched on demand.
+  browser : Ref[Browser?]
+  /// The task group that owns the browser connection.
+  mut group : @async.TaskGroup?
 }
 
 ///|
@@ -163,6 +171,9 @@ async fn Job::convert_file(self : Job, file : InputFile) -> String? {
   let markdown = match file.path {
     Some(p) => @fs.read_text(p)
     None => stdin_cache.val.unwrap_or("")
+  }
+  if self.browser_convert is Some(_) && !self.notes {
+    return self.convert_file_with_browser(file, markdown)
   }
   let notify_ws = match (file.path, self.notifier) {
     (Some(p), Some(n)) if !self.notes => Some(n.register(p, Static))

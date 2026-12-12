@@ -14,6 +14,14 @@ import {
   "moonbitlang/core/async/websocket",
   "moonbitlang/core/async/socket",
   "moonbitlang/core/async/process",
+  "moonbitlang/core/async/aqueue",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/double",
+  "moonbitlang/pdflite",
+  "moonbitlang/pdflite/core" @pdfcore,
+  "moonbitlang/pdflite/syntax" @pdfsyntax,
+  "moonbitlang/pptx/presentation",
+  "moonbitlang/pptx/units",
 }
 
 import {

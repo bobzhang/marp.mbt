@@ -161,23 +161,25 @@ async fn Job::watch_and_convert(
   let (server, port) = listen_from(notifier.port)
   notifier.port = port
   self.notifier = Some(notifier)
-  let n = files.length()
-  info("Converting \{n} markdown\{if n > 1 { "s" } else { "" }}...")
-  flush_log()
-  let outputs = []
-  for file in files {
-    let out = self.convert_file(file) catch {
-      e => {
-        error(failure_message(e))
-        None
-      }
-    }
-    if out is Some(o) {
-      outputs.push(o)
-    }
-    flush_log()
-  }
   @async.with_task_group(group => {
+    self.group = Some(group)
+    defer @async.protect_from_cancel(() => self.close_browser())
+    let n = files.length()
+    info("Converting \{n} markdown\{if n > 1 { "s" } else { "" }}...")
+    flush_log()
+    let outputs = []
+    for file in files {
+      let out = self.convert_file(file) catch {
+        e => {
+          error(failure_message(e))
+          None
+        }
+      }
+      if out is Some(o) {
+        outputs.push(o)
+      }
+      flush_log()
+    }
     group.spawn_bg(no_wait=true, () => {
       server.run_forever(allow_failure=true, (request, conn) => {
         notifier.accept(request, conn)

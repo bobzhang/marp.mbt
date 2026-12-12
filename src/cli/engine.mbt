@@ -397,6 +397,8 @@ pub(all) struct EngineOptions {
   base : @core.MarpOptions
   global_directives : GlobalDirectives
   themes : Array[(String, String)]
+  /// Marks headings for PDF outlines (`pdfOutlinePlugin`).
+  pdf_outline : Bool
 }
 
 ///|
@@ -468,6 +470,10 @@ pub fn render_with_engine(
   } else {
     markdown
   }
+  let outline : Array[OutlinePage] = []
+  if opts.pdf_outline {
+    apply_pdf_outline_plugin(marpit, outline)
+  }
   let r = marp.render(md)
   {
     html: r.html,
@@ -477,6 +483,11 @@ pub fn render_with_engine(
     length: info.length,
     size: info.size,
     transition_style: info.transition_style,
+    outline: if opts.pdf_outline {
+      Some(outline)
+    } else {
+      None
+    },
   }
 }
 

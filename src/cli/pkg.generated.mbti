@@ -100,6 +100,7 @@ pub(all) struct EngineOptions {
   base : @core.MarpOptions
   global_directives : GlobalDirectives
   themes : Array[(String, String)]
+  pdf_outline : Bool
 }
 
 pub(all) struct GlobalDirectives {
@@ -113,6 +114,16 @@ pub(all) struct GlobalDirectives {
 }
 pub fn GlobalDirectives::empty() -> Self
 
+pub(all) struct OutlineHeading {
+  level : Int32
+  key : String
+}
+
+pub(all) struct OutlinePage {
+  page_number : Int32
+  headings : Array[OutlineHeading]
+}
+
 pub(all) struct Rendered {
   html : String
   css : String
@@ -121,6 +132,7 @@ pub(all) struct Rendered {
   length : Int32
   size : (Double, Double)
   transition_style : String?
+  outline : Array[OutlinePage]?
 }
 
 pub(all) enum TemplateKind {

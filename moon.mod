@@ -1,6 +1,6 @@
 name = "bobzhang/marp.mbt"
 
-version = "0.1.0"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -23,4 +23,6 @@ import {
   "moonbit-community/unicode-data@0.7.1",
   "moonbit-community/punycode@0.7.1",
   "kokic/katex-parser@0.7.5",
+  "moonbitlang/pdflite@0.4.5",
+  "moonbitlang/pptx@0.2.0",
 }

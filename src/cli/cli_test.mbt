@@ -53,6 +53,7 @@ test "bare template and notes" {
       author: Some("A & B"),
     },
     themes: [],
+    pdf_outline: false,
   }
   let (html, rendered) = @cli.convert_html(
     opts,

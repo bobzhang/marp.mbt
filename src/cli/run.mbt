@@ -6,7 +6,7 @@ pub let cli_version : String = "4.5.1"
 
 ///|
 /// The version of marp.mbt itself.
-pub let version : String = "0.1.0"
+pub let version : String = "0.2.0"
 
 ///|
 let markdown_extensions : Array[String] = ["md", "mdown", "markdown", "markdn"]
@@ -521,28 +521,7 @@ async fn run_inner(argv : Array[String]) -> Int32 {
     )
     return 0
   }
-  // Unsupported features
-  let unsupported = fn(name : String) {
-    args.get_bool(name) == Some(true) || conf.bool(name) == Some(true)
-  }
-  for name in ["pdf", "pptx"] {
-    if unsupported(name) {
-      raise CliError(
-        "--\{name} is not supported yet by marp.mbt (HTML and notes outputs only; no browser integration).",
-        code=1,
-      )
-    }
-  }
-  if args.get_string("image") is Some(_) ||
-    args.get_string("images") is Some(_) ||
-    conf.json.contains("image") ||
-    conf.json.contains("images") {
-    raise CliError(
-      "Image conversion is not supported yet by marp.mbt (HTML and notes outputs only).",
-      code=1,
-    )
-  }
-  // Output and type
+  // Output
   let output = match args.get_string("output") {
     Some(o) => Some(o)
     None =>
@@ -552,20 +531,176 @@ async fn run_inner(argv : Array[String]) -> Int32 {
         _ => None
       }
   }
-  let notes = args.get_bool("notes") == Some(true) ||
-    conf.bool("notes") == Some(true) ||
-    (output is Some(o) && o.to_lower().has_suffix(".txt"))
-  if output is Some(o) {
-    let lower = o.to_lower()
-    for ext in [".pdf", ".png", ".pptx", ".jpg", ".jpeg"] {
-      if lower.has_suffix(ext) {
-        raise CliError(
-          "Output to \"\{ext}\" is not supported yet by marp.mbt (HTML and notes outputs only).",
-          code=1,
-        )
+  // Conversion type (`type` in config.ts)
+  let flag = (name : String, key : String) => {
+    args.get_bool(name) == Some(true) || conf.bool(key) == Some(true)
+  }
+  let pdf_notes = flag("pdf-notes", "pdfNotes")
+  let pdf_outlines : (Bool, Bool)? = {
+    let enabled = match args.get_bool("pdf-outlines") {
+      Some(v) => v
+      None =>
+        match conf.json.get("pdfOutlines") {
+          Some(True | Object(_)) => true
+          _ => false
+        }
+    }
+    if enabled {
+      let get = (key : String) => {
+        match args.get_bool("pdf-outlines.\{key}") {
+          Some(v) => v
+          None =>
+            match conf.json.get("pdfOutlines") {
+              Some(Object(o)) => o.get(key) is Some(True)
+              _ => true
+            }
+        }
       }
+      let pages = get("pages")
+      let headings = get("headings")
+      if pages || headings {
+        Some((pages, headings))
+      } else {
+        None
+      }
+    } else {
+      None
     }
   }
+  let pptx_editable = flag("pptx-editable", "pptxEditable")
+  let images_opt = match args.get_string("images") {
+    Some(i) => Some(i)
+    None => conf.str("images")
+  }
+  let image = match images_opt {
+    Some(i) => Some(i)
+    None =>
+      match args.get_string("image") {
+        Some(i) => Some(i)
+        None => conf.str("image")
+      }
+  }
+  let lower_output = output.unwrap_or("").to_lower()
+  let browser_output : BrowserOutput? = if flag("pdf", "pdf") {
+    Some(Pdf)
+  } else if flag("pptx", "pptx") {
+    Some(Pptx)
+  } else if flag("notes", "notes") {
+    None
+  } else if image == Some("png") {
+    Some(Image(Png, pages=images_opt is Some(_)))
+  } else if image is Some("jpg" | "jpeg") {
+    Some(Image(Jpeg, pages=images_opt is Some(_)))
+  } else if lower_output.has_suffix(".html") || lower_output.has_suffix(".htm") {
+    None
+  } else if lower_output.has_suffix(".pdf") {
+    Some(Pdf)
+  } else if lower_output.has_suffix(".png") {
+    Some(Image(Png, pages=false))
+  } else if lower_output.has_suffix(".pptx") {
+    Some(Pptx)
+  } else if lower_output.has_suffix(".jpg") || lower_output.has_suffix(".jpeg") {
+    Some(Image(Jpeg, pages=false))
+  } else if lower_output.has_suffix(".txt") {
+    None
+  } else if args.get_bool("pdf") != Some(false) &&
+    conf.bool("pdf") != Some(false) &&
+    (pdf_notes || pdf_outlines is Some(_)) {
+    // Prefer PDF than HTML if enabled any PDF options
+    Some(Pdf)
+  } else if args.get_bool("pptx") != Some(false) &&
+    conf.bool("pptx") != Some(false) &&
+    pptx_editable {
+    Some(Pptx)
+  } else {
+    None
+  }
+  let notes = browser_output is None &&
+    (flag("notes", "notes") || lower_output.has_suffix(".txt"))
+  if browser_output is Some(Pptx) && pptx_editable {
+    raise CliError(
+      "Editable PPTX is not supported by marp.mbt (it requires LibreOffice Impress).",
+      code=1,
+    )
+  }
+  let number_opt = (name : String, key : String) => {
+    match args.values.get(name) {
+      Some(Number(n, ..)) => Some(n)
+      _ =>
+        match conf.json.get(key) {
+          Some(Number(n, ..)) => Some(n)
+          _ => None
+        }
+    }
+  }
+  // Browser
+  let browser_kinds = match args.get_string("browser") {
+    Some(b) => [b]
+    None =>
+      match conf.json.get("browser") {
+        Some(String(b)) => [b]
+        Some(Array(a)) =>
+          a.filter_map(v => {
+            match v {
+              String(s) => Some(s)
+              _ => None
+            }
+          })
+        _ => ["auto"]
+      }
+  }
+  let kinds = []
+  for b in browser_kinds {
+    match b.to_lower() {
+      "auto" => {
+        kinds.push("chrome")
+        kinds.push("edge")
+      }
+      "chrome" | "edge" => kinds.push(b.to_lower())
+      "firefox" =>
+        if browser_kinds.length() == 1 {
+          raise CliError(
+            "Firefox is not supported by marp.mbt. Use Chrome or Edge.",
+            code=1,
+          )
+        }
+      _ => raise CliError("Unknown browser: \{b}", code=1)
+    }
+  }
+  let browser_path = match args.get_string("browser-path") {
+    Some(p) => Some(path_resolve(cwd, p))
+    None => conf.path("browserPath")
+  }
+  let protocol = match args.get_string("browser-protocol") {
+    Some(p) => p
+    None => conf.str("browserProtocol").unwrap_or("cdp")
+  }
+  match protocol {
+    "cdp" => ()
+    "webdriver-bidi" =>
+      raise CliError(
+        "WebDriver BiDi is not supported by marp.mbt. Use \"cdp\".",
+        code=1,
+      )
+    p => raise CliError("Unknown browser protocol: \{p}", code=1)
+  }
+  let timeout_ms = match number_opt("browser-timeout", "browserTimeout") {
+    Some(t) if !t.is_nan() => (t * 1000.0).floor().to_int()
+    _ => 30000
+  }
+  let browser_defaults : BrowserConvertOptions = {
+    output: browser_output.unwrap_or(Pdf),
+    pdf_notes,
+    pdf_outlines,
+    image_scale: number_opt("image-scale", "imageScale"),
+    jpeg_quality: match number_opt("jpeg-quality", "jpegQuality") {
+      Some(q) if !q.is_nan() => q.to_int()
+      _ => 85
+    },
+    allow_local_files: flag("allow-local-files", "allowLocalFiles"),
+    browser: { kinds, path: browser_path, timeout_ms, },
+  }
+  let browser_convert = browser_output.map(_ => browser_defaults)
   // Template
   let template_name = match args.get_string("template") {
     Some(t) if t != "" => t
@@ -728,6 +863,7 @@ async fn run_inner(argv : Array[String]) -> Int32 {
       url: pick("url", "url"),
     },
     themes,
+    pdf_outline: false,
   }
   let base_url = match args.get_string("base-url") {
     Some(u) => Some(u)
@@ -761,6 +897,10 @@ async fn run_inner(argv : Array[String]) -> Int32 {
     },
     watch: watch || server || preview,
     notifier: None,
+    browser_convert,
+    browser_defaults,
+    browser: Ref(None),
+    group: None,
   }
   if server {
     return job.serve(preview~)
@@ -788,9 +928,13 @@ async fn run_inner(argv : Array[String]) -> Int32 {
   let n = files.length()
   info("Converting \{n} markdown\{if n > 1 { "s" } else { "" }}...")
   flush_log()
-  for file in files {
-    job.convert_file(file) |> ignore
-    flush_log()
-  }
+  @async.with_task_group(group => {
+    job.group = Some(group)
+    defer @async.protect_from_cancel(() => job.close_browser())
+    for file in files {
+      job.convert_file(file) |> ignore
+      flush_log()
+    }
+  })
   0
 }

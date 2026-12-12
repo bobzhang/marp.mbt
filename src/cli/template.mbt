@@ -23,6 +23,8 @@ pub(all) struct Rendered {
   length : Int32
   size : (Double, Double)
   transition_style : String?
+  /// Headings per page, for PDF outlines (`--pdf-outlines`).
+  outline : Array[OutlinePage]?
 }
 
 ///|

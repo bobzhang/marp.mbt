@@ -100,14 +100,21 @@ let option_defs : Array[OptDef] = [
     name: "pdf",
     aliases: [],
     kind: Flag,
-    describe: "Convert slide deck into PDF (not supported yet)",
+    describe: "Convert slide deck into PDF",
     group: "Converter",
   },
   {
     name: "pptx",
     aliases: [],
     kind: Flag,
-    describe: "Convert slide deck into PowerPoint document (not supported yet)",
+    describe: "Convert slide deck into PowerPoint document",
+    group: "Converter",
+  },
+  {
+    name: "pptx-editable",
+    aliases: [],
+    kind: Flag,
+    describe: "[EXPERIMENTAL] Generate editable PPTX when converting to PPTX (not supported by marp.mbt)",
     group: "Converter",
   },
   {
@@ -121,14 +128,35 @@ let option_defs : Array[OptDef] = [
     name: "image",
     aliases: [],
     kind: Str,
-    describe: "Convert the first slide page into an image file (not supported yet)",
+    describe: "Convert the first slide page into an image file [choices: \"png\", \"jpeg\"]",
     group: "Converter",
   },
   {
     name: "images",
     aliases: [],
     kind: Str,
-    describe: "Convert slide deck into multiple image files (not supported yet)",
+    describe: "Convert slide deck into multiple image files [choices: \"png\", \"jpeg\"]",
+    group: "Converter",
+  },
+  {
+    name: "image-scale",
+    aliases: [],
+    kind: Num,
+    describe: "The scale factor for rendered images [default: 1 (or 2 for PPTX)]",
+    group: "Converter",
+  },
+  {
+    name: "jpeg-quality",
+    aliases: [],
+    kind: Num,
+    describe: "Set JPEG image quality [default: 85]",
+    group: "Converter",
+  },
+  {
+    name: "allow-local-files",
+    aliases: [],
+    kind: Flag,
+    describe: "Allow to access local files from Markdown while converting PDF, PPTX, or image (NOT SECURE)",
     group: "Converter",
   },
   {
@@ -158,6 +186,62 @@ let option_defs : Array[OptDef] = [
     kind: Flag,
     describe: "[Bespoke] Use transitions (Only in browsers supported View Transition API) [default: true]",
     group: "Template",
+  },
+  {
+    name: "browser",
+    aliases: [],
+    kind: Str,
+    describe: "The kind of browser to use for PDF, PPTX, and image conversion [choices: \"auto\", \"chrome\", \"edge\"] [default: \"auto\"]",
+    group: "Browser",
+  },
+  {
+    name: "browser-path",
+    aliases: [],
+    kind: Str,
+    describe: "Path to the browser executable (Find automatically if not set)",
+    group: "Browser",
+  },
+  {
+    name: "browser-protocol",
+    aliases: [],
+    kind: Str,
+    describe: "Preferred protocol to use for browser connection [choices: \"cdp\"] [default: \"cdp\"]",
+    group: "Browser",
+  },
+  {
+    name: "browser-timeout",
+    aliases: [],
+    kind: Num,
+    describe: "Timeout for each browser operation in seconds (0 to disable) [default: 30]",
+    group: "Browser",
+  },
+  {
+    name: "pdf-notes",
+    aliases: [],
+    kind: Flag,
+    describe: "Add presenter notes to PDF as annotations",
+    group: "PDF",
+  },
+  {
+    name: "pdf-outlines",
+    aliases: [],
+    kind: Flag,
+    describe: "Add outlines (bookmarks) to PDF",
+    group: "PDF",
+  },
+  {
+    name: "pdf-outlines.pages",
+    aliases: [],
+    kind: Flag,
+    describe: "Make outlines from slide pages [default: true]",
+    group: "PDF",
+  },
+  {
+    name: "pdf-outlines.headings",
+    aliases: [],
+    kind: Flag,
+    describe: "Make outlines from Markdown headings [default: true]",
+    group: "PDF",
   },
   {
     name: "title",
@@ -407,7 +491,9 @@ pub fn help_text() -> String {
   b.write_string(
     "Usage:\n  marp [options] <files...>\n  marp [options] -I <dir>\n",
   )
-  let groups = ["Basic", "Converter", "Template", "Metadata", "Marp / Marpit"]
+  let groups = [
+    "Basic", "Converter", "Template", "Browser", "PDF", "Metadata", "Marp / Marpit",
+  ]
   for g in groups {
     b.write_string("\n\{g} Options:\n")
     for d in option_defs {
