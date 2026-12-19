@@ -6,7 +6,7 @@ pub let cli_version : String = "4.5.1"
 
 ///|
 /// The version of marp.mbt itself.
-pub let version : String = "0.2.0"
+pub let version : String = "0.2.1"
 
 ///|
 let markdown_extensions : Array[String] = ["md", "mdown", "markdown", "markdn"]
