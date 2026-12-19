@@ -17,12 +17,12 @@ source = "src"
 preferred_target = "native"
 
 import {
-  "moonbit-community/cmark@0.4.19",
+  "moonbit-community/cmark@0.4.20",
   "moonbit-community/yaml@0.0.10",
   "moonbitlang/regexp@0.3.7",
-  "moonbit-community/unicode-data@0.7.1",
-  "moonbit-community/punycode@0.7.1",
-  "kokic/katex-parser@0.7.5",
-  "moonbitlang/pdflite@0.4.5",
-  "moonbitlang/pptx@0.2.0",
+  "moonbit-community/unicode-data@0.9.0",
+  "moonbit-community/punycode@0.9.0",
+  "kokic/katex-parser@0.8.0",
+  "moonbitlang/pdflite@0.4.11",
+  "moonbitlang/pptx@0.4.2",
 }
