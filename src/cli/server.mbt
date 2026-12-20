@@ -53,10 +53,10 @@ fn decode_uri_component(s : String) -> String {
     }
   }
   while i < s.length() {
-    let c = s.code_unit_at(i)
+    let c = s[i]
     if c == '%' && i + 2 < s.length() + 0 && i + 2 <= s.length() - 1 {
-      let h = hex(s.code_unit_at(i + 1))
-      let l = hex(s.code_unit_at(i + 2))
+      let h = hex(s[i + 1])
+      let l = hex(s[i + 2])
       if h >= 0 && l >= 0 {
         bytes.push((h * 16 + l).to_byte())
         i += 3
@@ -106,7 +106,7 @@ fn html_escape(s : String) -> String {
 fn lex_compare(a : String, b : String) -> Int32 {
   let n = a.length().min(b.length())
   for i in 0..<n {
-    let c = a.code_unit_at(i).to_int() - b.code_unit_at(i).to_int()
+    let c = a[i].to_int() - b[i].to_int()
     if c != 0 {
       return c
     }

@@ -317,7 +317,7 @@ fn run_callback(id : String, m : HMatch, mode : Obj) -> Bool {
       if m.index == 0 {
         return false
       }
-      let c = m.input.code_unit_at(m.index - 1)
+      let c = m.input[m.index - 1]
       if (c >= '0' && c <= '9') || c == '_' {
         return false
       }

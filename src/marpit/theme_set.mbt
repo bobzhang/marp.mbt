@@ -667,7 +667,7 @@ pub fn increase_root_specificity(selector : String) -> String {
       i += target.length()
       continue
     }
-    b.write_char(s.code_unit_at(i).to_int().unsafe_to_char())
+    b.write_char(s[i].to_int().unsafe_to_char())
     i += 1
   }
   b.to_string()

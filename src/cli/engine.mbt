@@ -64,9 +64,9 @@ fn detect_title(tokens : Array[@md.Token]) -> String? {
       let tag = token.tag.to_lower()
       if tag.length() == 2 &&
         tag.has_prefix("h") &&
-        tag.code_unit_at(1) >= '1' &&
-        tag.code_unit_at(1) <= '6' {
-        let level = tag.code_unit_at(1).to_int() - '0'
+        tag[1] >= '1' &&
+        tag[1] <= '6' {
+        let level = tag[1].to_int() - '0'
         if tokens.get(i + 1) is Some(next) &&
           next.type_ == "inline" &&
           level < best_level {
@@ -150,7 +150,7 @@ fn apply_meta_plugin(marpit : @marpit.Marpit) -> Unit {
 fn is_valid_url(s : String) -> Bool {
   guard s.find(":") is Some(i) && i > 0 else { return false }
   let scheme = s[:i]
-  let first = scheme.code_unit_at(0)
+  let first = scheme[0]
   guard (first >= 'a' && first <= 'z') || (first >= 'A' && first <= 'Z') else {
     return false
   }

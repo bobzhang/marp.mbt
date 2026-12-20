@@ -69,10 +69,10 @@ fn is_js_space(c : Int32) -> Bool {
 fn js_trim(s : String) -> String {
   let mut a = 0
   let mut b = s.length()
-  while a < b && is_js_space(s.code_unit_at(a).to_int()) {
+  while a < b && is_js_space(s[a].to_int()) {
     a += 1
   }
-  while b > a && is_js_space(s.code_unit_at(b - 1).to_int()) {
+  while b > a && is_js_space(s[b - 1].to_int()) {
     b -= 1
   }
   s[a:b].to_owned()
@@ -81,7 +81,7 @@ fn js_trim(s : String) -> String {
 ///|
 fn cu(s : String, i : Int32) -> Int32 {
   if i >= 0 && i < s.length() {
-    s.code_unit_at(i).to_int()
+    s[i].to_int()
   } else {
     -1
   }
@@ -477,7 +477,7 @@ pub fn friendly_attr_value(s : String) -> String {
       i = if cu(s, j) == ';' { j + 1 } else { j }
       continue
     }
-    b.write_char(s.code_unit_at(i).to_int().unsafe_to_char())
+    b.write_char(s[i].to_int().unsafe_to_char())
     i += 1
   }
   let s = b.to_string()
@@ -537,7 +537,7 @@ fn replace_ci_entity(s : String, name : String, repl : String) -> String {
         i += 1
       }
     } else {
-      b.write_char(s.code_unit_at(i).to_int().unsafe_to_char())
+      b.write_char(s[i].to_int().unsafe_to_char())
       i += 1
     }
   }

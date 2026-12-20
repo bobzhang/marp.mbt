@@ -55,12 +55,12 @@ pub fn mdurl_encode(s : String) -> String {
   let len = s.length()
   let mut i = 0
   while i < len {
-    let c = s.code_unit_at(i).to_int()
+    let c = s[i].to_int()
     if c == 0x25 &&
       i + 2 < len + 0 &&
       i + 2 <= len - 1 &&
-      is_hex(s.code_unit_at(i + 1).to_int()) &&
-      is_hex(s.code_unit_at(i + 2).to_int()) {
+      is_hex(s[i + 1].to_int()) &&
+      is_hex(s[i + 2].to_int()) {
       b.write_string(s[i:i + 3].to_owned())
       i += 3
       continue
@@ -78,7 +78,7 @@ pub fn mdurl_encode(s : String) -> String {
       continue
     }
     if c >= 0xD800 && c <= 0xDBFF && i + 1 < len {
-      let d = s.code_unit_at(i + 1).to_int()
+      let d = s[i + 1].to_int()
       if d >= 0xDC00 && d <= 0xDFFF {
         write_pct_utf8(b, 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00))
         i += 2
@@ -104,11 +104,10 @@ pub fn mdurl_decode(s : String, exclude~ : String = ";/?:@&=+$,#") -> String {
   let mut i = 0
   fn byte_at(i : Int32) -> Int32 {
     if i + 2 < len &&
-      s.code_unit_at(i).to_int() == 0x25 &&
-      is_hex(s.code_unit_at(i + 1).to_int()) &&
-      is_hex(s.code_unit_at(i + 2).to_int()) {
-      (hex_val(s.code_unit_at(i + 1).to_int()) << 4) |
-      hex_val(s.code_unit_at(i + 2).to_int())
+      s[i].to_int() == 0x25 &&
+      is_hex(s[i + 1].to_int()) &&
+      is_hex(s[i + 2].to_int()) {
+      (hex_val(s[i + 1].to_int()) << 4) | hex_val(s[i + 2].to_int())
     } else {
       -1
     }
@@ -117,7 +116,7 @@ pub fn mdurl_decode(s : String, exclude~ : String = ";/?:@&=+$,#") -> String {
   while i < len {
     let b0 = byte_at(i)
     if b0 < 0 {
-      b.write_char(s.code_unit_at(i).to_int().unsafe_to_char())
+      b.write_char(s[i].to_int().unsafe_to_char())
       i += 1
       continue
     }
@@ -255,8 +254,8 @@ pub fn encode_uri(s : String) -> String {
     }
     for byte in bytes {
       b.write_char('%')
-      b.write_char(hex.code_unit_at(byte >> 4).to_int().unsafe_to_char())
-      b.write_char(hex.code_unit_at(byte & 0xF).to_int().unsafe_to_char())
+      b.write_char(hex[byte >> 4].to_int().unsafe_to_char())
+      b.write_char(hex[byte & 0xF].to_int().unsafe_to_char())
     }
   }
   b.to_string()
@@ -324,7 +323,7 @@ fn js_index_of(s : String, sub : String) -> Int32 {
 fn js_last_index_of(s : String, c : Int32, from : Int32) -> Int32 {
   let mut i = if from >= s.length() { s.length() - 1 } else { from }
   while i >= 0 {
-    if s.code_unit_at(i).to_int() == c {
+    if s[i].to_int() == c {
       return i
     }
     i -= 1
@@ -447,7 +446,7 @@ fn mdurl_parse(url : String, slashes_denote_host : Bool) -> MdUrl {
     if host_end == -1 {
       host_end = rest.length()
     }
-    if host_end > 0 && rest.code_unit_at(host_end - 1) == ':' {
+    if host_end > 0 && rest[host_end - 1] == ':' {
       host_end -= 1
     }
     let host = sub(rest, 0, host_end)
@@ -456,8 +455,8 @@ fn mdurl_parse(url : String, slashes_denote_host : Bool) -> MdUrl {
     let hostname = u.hostname.unwrap_or("")
     u.hostname = Some(hostname)
     let ipv6 = hostname.length() > 0 &&
-      hostname.code_unit_at(0) == '[' &&
-      hostname.code_unit_at(hostname.length() - 1) == ']'
+      hostname[0] == '[' &&
+      hostname[hostname.length() - 1] == ']'
     if !ipv6 {
       let parts = hostname.split(".").map(p => p.to_owned()).collect()
       for i, part in parts {
@@ -467,7 +466,7 @@ fn mdurl_parse(url : String, slashes_denote_host : Bool) -> MdUrl {
         if !re.hostname_part.is_match(part) {
           let newpart = StringBuilder()
           for j in 0..<part.length() {
-            let c = part.code_unit_at(j)
+            let c = part[j]
             if c.to_int() > 127 {
               newpart.write_char('x')
             } else {

@@ -239,7 +239,7 @@ fn match_code_block(s : String) -> (String, String, String)? {
   guard s[gt1 + 1:].find(">") is Some(k) else { return None }
   let start_end = gt1 + 1 + k + 1
   let mut end = s.length()
-  while end > 0 && s.code_unit_at(end - 1) == '\n' {
+  while end > 0 && s[end - 1] == '\n' {
     end -= 1
   }
   let close = "</code></pre>"
@@ -443,13 +443,13 @@ pub fn github_slugify(text : String) -> String {
   // .replace(/(?:^-+|-+$)/, '') (first match only)
   let s = if s.has_prefix("-") {
     let mut i = 0
-    while i < s.length() && s.code_unit_at(i) == '-' {
+    while i < s.length() && s[i] == '-' {
       i += 1
     }
     s[i:].to_owned()
   } else if s.has_suffix("-") {
     let mut i = s.length()
-    while i > 0 && s.code_unit_at(i - 1) == '-' {
+    while i > 0 && s[i - 1] == '-' {
       i -= 1
     }
     s[:i].to_owned()

@@ -76,9 +76,9 @@ fn unescape_md(s : String) -> String {
   let len = s.length()
   let mut i = 0
   while i < len {
-    let c = s.code_unit_at(i)
+    let c = s[i]
     if c == '\\' && i + 1 < len {
-      let d = s.code_unit_at(i + 1).to_int()
+      let d = s[i + 1].to_int()
       if d < 0x80 &&
         "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".contains_char(d.unsafe_to_char()) {
         b.write_char(d.unsafe_to_char())
@@ -104,12 +104,12 @@ pub fn Renderer::default_fence(self : Renderer, t : Token) -> String {
   if info != "" {
     // info.split(/(\s+)/g): name, separator, rest...
     let mut i = 0
-    while i < info.length() && !is_space_code(info.code_unit_at(i).to_int()) {
+    while i < info.length() && !is_space_code(info[i].to_int()) {
       i += 1
     }
     lang_name = info[:i].to_owned()
     let mut j = i
-    while j < info.length() && is_space_code(info.code_unit_at(j).to_int()) {
+    while j < info.length() && is_space_code(info[j].to_int()) {
       j += 1
     }
     lang_attrs = info[j:].to_owned()
