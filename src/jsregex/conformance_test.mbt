@@ -2,7 +2,7 @@
 
 ///|
 fn exec_str(p : String, f : String, s : String) -> String raise {
-  let re = @jsregex.Regex::new(p, flags=f)
+  let re = @jsregex.Regex(p, flags=f)
   match re.exec(s) {
     None => "null"
     Some(m) => {
@@ -120,7 +120,7 @@ test "exec matches V8" {
 ///|
 test "split matches V8" {
   assert_eq(
-    @jsregex.Regex::new("(\\d)", flags="")
+    @jsregex.Regex("(\\d)", flags="")
     .split("a1b2c")
     .map(x => {
       match x {
@@ -132,7 +132,7 @@ test "split matches V8" {
     "Some(\"a\"), Some(\"1\"), Some(\"b\"), Some(\"2\"), Some(\"c\")",
   )
   assert_eq(
-    @jsregex.Regex::new(",", flags="")
+    @jsregex.Regex(",", flags="")
     .split("a,b,,c")
     .map(x => {
       match x {
@@ -144,7 +144,7 @@ test "split matches V8" {
     "Some(\"a\"), Some(\"b\"), Some(\"\"), Some(\"c\")",
   )
   assert_eq(
-    @jsregex.Regex::new("", flags="")
+    @jsregex.Regex("", flags="")
     .split("abc")
     .map(x => {
       match x {
@@ -156,7 +156,7 @@ test "split matches V8" {
     "Some(\"a\"), Some(\"b\"), Some(\"c\")",
   )
   assert_eq(
-    @jsregex.Regex::new("(x)?y", flags="")
+    @jsregex.Regex("(x)?y", flags="")
     .split("ayby")
     .map(x => {
       match x {
@@ -168,7 +168,7 @@ test "split matches V8" {
     "Some(\"a\"), None, Some(\"b\"), None, Some(\"\")",
   )
   assert_eq(
-    @jsregex.Regex::new("(<[^>]*>)", flags="g")
+    @jsregex.Regex("(<[^>]*>)", flags="g")
     .split("<b>t</b> x")
     .map(x => {
       match x {
@@ -184,19 +184,19 @@ test "split matches V8" {
 ///|
 test "replace matches V8" {
   assert_eq(
-    @jsregex.Regex::new("\\d+", flags="g").replace_by("a1b22c333", m => {
+    @jsregex.Regex("\\d+", flags="g").replace_by("a1b22c333", m => {
       "[" + m.matched() + "]"
     }),
     "a[1]b[22]c[333]",
   )
   assert_eq(
-    @jsregex.Regex::new("^", flags="gm").replace_by("a\nb", m => {
+    @jsregex.Regex("^", flags="gm").replace_by("a\nb", m => {
       "[" + m.matched() + "]"
     }),
     "[]a\n[]b",
   )
   assert_eq(
-    @jsregex.Regex::new("x*", flags="g").replace_by("abc", m => {
+    @jsregex.Regex("x*", flags="g").replace_by("abc", m => {
       "[" + m.matched() + "]"
     }),
     "[]a[]b[]c[]",

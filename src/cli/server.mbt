@@ -384,7 +384,7 @@ async fn Job::serve(self : Job, preview~ : Bool) -> Int32 {
     write_stdout(help_text())
     return 0
   }
-  let notifier = Notifier::new()
+  let notifier = Notifier()
   self.notifier = Some(notifier)
   let port = match @env.get_env_var("PORT") {
     Some(p) => @string.parse_int(p) catch { _ => 8080 }

@@ -3,7 +3,7 @@ fn render(
   md : String,
   inline_svg~ : Bool = false,
 ) -> @marpit.RenderResult raise {
-  let m = @marpit.Marpit::new(options={
+  let m = @marpit.Marpit(options={
     ..@marpit.Options::default(),
     inline_svg: { enabled: inline_svg, backdrop_selector: true, },
   })

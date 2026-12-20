@@ -273,7 +273,7 @@ test "clone" {
   })
   let first = root.first().unwrap()
   for i, r in imports {
-    let r = if i == 0 { r.clone(raws=@css.Raws::new()) } else { r }
+    let r = if i == 0 { r.clone(raws=@css.Raws()) } else { r }
     first.before_node(r)
   }
   inspect(root, content="@import 'a';\n@import 'b';\na { color: red }")

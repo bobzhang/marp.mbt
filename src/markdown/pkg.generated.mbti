@@ -66,7 +66,7 @@ pub(all) struct ImageMeta {
   mut background_split_size : String?
   mut background_direction : String?
 }
-pub fn ImageMeta::new(String) -> Self
+pub fn ImageMeta::ImageMeta(String) -> Self
 
 pub(all) struct ImageOption {
   content : String
@@ -93,7 +93,7 @@ pub(all) struct Meta {
   mut marp_auto_scaling : Bool
   mut marp_core_script_tokens : Array[Token]
 }
-pub fn Meta::new() -> Self
+pub fn Meta::Meta() -> Self
 
 pub(all) struct RenderOptions {
   xhtml_out : Bool
@@ -107,8 +107,8 @@ pub(all) struct Renderer {
   rules : Map[String, (Array[Token], Int32, Renderer) -> String]
   mut options : RenderOptions
 }
+pub fn Renderer::Renderer(options? : RenderOptions) -> Self
 pub fn Renderer::default_fence(Self, Token) -> String
-pub fn Renderer::new(options? : RenderOptions) -> Self
 pub fn Renderer::render(Self, Array[Token]) -> String
 pub fn Renderer::render_attrs(Self, Token) -> String
 pub fn Renderer::render_inline(Self, Array[Token]) -> String
@@ -135,13 +135,13 @@ pub(all) struct Token {
   mut block : Bool
   mut hidden : Bool
 }
+pub fn Token::Token(String, String, Int32) -> Self
 pub fn Token::attr_delete(Self, String) -> Unit
 pub fn Token::attr_get(Self, String) -> String?
 pub fn Token::attr_index(Self, String) -> Int32
 pub fn Token::attr_join(Self, String, String) -> Unit
 pub fn Token::attr_push(Self, String, String) -> Unit
 pub fn Token::attr_set(Self, String, String) -> Unit
-pub fn Token::new(String, String, Int32) -> Self
 
 // Type aliases
 

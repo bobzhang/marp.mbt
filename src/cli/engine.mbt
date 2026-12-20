@@ -265,7 +265,7 @@ fn apply_override_global_directives(
     for e in entries {
       let (key, value) = e
       let kv = "\{key}: \{js_value_string(value)}"
-      let t = @md.Token::new("marpit_comment", "", 0)
+      let t = @md.Token("marpit_comment", "", 0)
       t.hidden = true
       t.content = kv
       t.markup = "<!-- \{kv} -->"
@@ -436,7 +436,7 @@ pub fn render_with_engine(
       None => base.html
     },
   }
-  let marp = @core.Marp::new(options=marp_opts)
+  let marp = @core.Marp(options=marp_opts)
   let marpit = marp.marpit
   let info : EngineInfo = {
     meta: {

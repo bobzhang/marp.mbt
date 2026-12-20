@@ -26,7 +26,7 @@ pub(all) struct Renderer {
 }
 
 ///|
-pub fn Renderer::new(
+pub fn Renderer::Renderer(
   options~ : RenderOptions = RenderOptions::default(),
 ) -> Renderer {
   let r = { rules: {}, options, }
@@ -126,7 +126,7 @@ pub fn Renderer::default_fence(self : Renderer, t : Token) -> String {
     return highlighted + "\n"
   }
   if info != "" {
-    let tmp = Token::new("", "", 0)
+    let tmp = Token("", "", 0)
     tmp.attrs = t.attrs.copy()
     tmp.attr_join("class", self.options.lang_prefix + lang_name)
     return "<pre><code\{self.render_attrs(tmp)}>\{highlighted}</code></pre>\n"

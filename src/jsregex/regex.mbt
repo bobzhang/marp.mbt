@@ -665,7 +665,7 @@ fn resolve_names(
 
 ///|
 /// Compiles `source` with JavaScript `flags` (any of "dgimsuyv").
-pub fn Regex::new(
+pub fn Regex::Regex(
   source : String,
   flags~ : String = "",
 ) -> Regex raise RegexError {

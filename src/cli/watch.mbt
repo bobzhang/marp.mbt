@@ -18,7 +18,7 @@ priv struct Notifier {
 }
 
 ///|
-fn Notifier::new() -> Notifier {
+fn Notifier::Notifier() -> Notifier {
   { listeners: Map([]), port: 37717, }
 }
 
@@ -157,7 +157,7 @@ async fn Job::watch_and_convert(
   files : Array[InputFile],
   preview~ : Bool,
 ) -> Int32 {
-  let notifier = Notifier::new()
+  let notifier = Notifier()
   let (server, port) = listen_from(notifier.port)
   notifier.port = port
   self.notifier = Some(notifier)

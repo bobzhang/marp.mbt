@@ -1,6 +1,6 @@
 ///|
 fn md(src : String, breaks~ : Bool = false) -> String {
-  let r = @markdown.Renderer::new(options={
+  let r = @markdown.Renderer(options={
     ..@markdown.RenderOptions::default(),
     breaks,
   })
@@ -125,7 +125,7 @@ test "marpit comments, styles and image content" {
 
 ///|
 test "parse_inline keeps block markers inline" {
-  let r = @markdown.Renderer::new()
+  let r = @markdown.Renderer()
   inspect(
     r.render_inline(@markdown.parse_inline("# **Head** - x")),
     content="# <strong>Head</strong> - x",

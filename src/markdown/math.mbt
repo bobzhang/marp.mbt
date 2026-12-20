@@ -46,7 +46,7 @@ fn get_html_tag_re() -> @jsregex.Regex {
       let processing = "<[?][\\s\\S]*?[?]>"
       let declaration = "<![A-Za-z][^>]*>"
       let cdata = "<!\\[CDATA\\[[\\s\\S]*?\\]\\]>"
-      let r = @jsregex.Regex::new(
+      let r = @jsregex.Regex(
         "^(?:" +
         [open_tag, close_tag, comment, processing, declaration, cdata].join("|") +
         ")",
@@ -68,12 +68,10 @@ fn get_autolink_res() -> (@jsregex.Regex, @jsregex.Regex) {
     Some(r) => r
     None => {
       let r = (
-        @jsregex.Regex::new(
-          "^([a-zA-Z][a-zA-Z0-9+.-]{1,31}):([^<>\\x00-\\x20]*)$",
-        ) catch {
+        @jsregex.Regex("^([a-zA-Z][a-zA-Z0-9+.-]{1,31}):([^<>\\x00-\\x20]*)$") catch {
           e => abort("\{e}")
         },
-        @jsregex.Regex::new(
+        @jsregex.Regex(
           "^([a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)$",
         ) catch {
           e => abort("\{e}")
@@ -311,13 +309,13 @@ fn substitute_math(
       for piece in split_placeholders(t.content) {
         match piece {
           Ok(n) => {
-            let m = Token::new("marp_math_inline", "math", 0)
+            let m = Token("marp_math_inline", "math", 0)
             m.markup = "$"
             m.content = maths.get(n).unwrap_or("")
             out.push(m)
           }
           Err(text) => {
-            let tx = Token::new("text", "", 0)
+            let tx = Token("text", "", 0)
             tx.content = text
             out.push(tx)
           }

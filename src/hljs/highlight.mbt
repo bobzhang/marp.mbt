@@ -21,7 +21,7 @@ priv struct Emitter {
 }
 
 ///|
-fn Emitter::new() -> Emitter {
+fn Emitter::Emitter() -> Emitter {
   let root = { scope: None, children: [], }
   { root, stack: [root], }
 }
@@ -244,10 +244,10 @@ fn jsx_regexes() -> (@jsregex.Regex, @jsregex.Regex) {
     Some(r) => r
     None => {
       let r = (
-        @jsregex.Regex::new("^\\s*=") catch {
+        @jsregex.Regex("^\\s*=") catch {
           e => abort("\{e}")
         },
-        @jsregex.Regex::new("^\\s+extends\\s+") catch {
+        @jsregex.Regex("^\\s+extends\\s+") catch {
           e => abort("\{e}")
         },
       )
@@ -263,7 +263,7 @@ fn response_data(mode : Obj) -> Obj {
   match mode.obj("data") {
     Some(d) => d
     None => {
-      let d = Obj::new()
+      let d = Obj()
       mode.set("data", Ref(d))
       d
     }
@@ -497,7 +497,7 @@ fn State::emit_keyword(self : State, keyword : String?, scope : String) -> Unit 
 
 ///|
 fn State::emit_multi_class(self : State, scope : Obj, m : HMatch) -> Unit {
-  let emit = scope.obj("_emit").unwrap_or(Obj::new())
+  let emit = scope.obj("_emit").unwrap_or(Obj())
   let max = m.groups.length() - 1
   let mut i = 1
   while i <= max {
@@ -799,7 +799,7 @@ fn highlight_internal(
     Some(l) => l
     None => abort("Unknown language: \"\{language_name}\"")
   }
-  let emitter = Emitter::new()
+  let emitter = Emitter()
   let fallback = (illegal : Bool) => {
     language: Some(language_name),
     value: escape_html(code),
@@ -850,7 +850,7 @@ fn highlight_internal(
 
 ///|
 fn just_text(code : String) -> HighlightResult {
-  let emitter = Emitter::new()
+  let emitter = Emitter()
   emitter.add_text(code)
   {
     language: None,

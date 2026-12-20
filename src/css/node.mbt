@@ -74,7 +74,7 @@ pub(all) struct Raws {
 
 ///|
 /// Create empty raws.
-pub fn Raws::new() -> Raws {
+pub fn Raws::Raws() -> Raws {
   {
     before: None,
     after: None,
@@ -156,7 +156,7 @@ fn Node::make(kind : NodeKind) -> Node {
     text: "",
     nodes: None,
     parent: None,
-    raws: Raws::new(),
+    raws: Raws(),
     indexes: Map([]),
   }
 }

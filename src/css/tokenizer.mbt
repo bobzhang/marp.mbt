@@ -36,7 +36,7 @@ priv struct Tokenizer {
 }
 
 ///|
-fn Tokenizer::new(css : String) -> Tokenizer {
+fn Tokenizer::Tokenizer(css : String) -> Tokenizer {
   { css, pos: 0, returned: [], buffer: [], }
 }
 

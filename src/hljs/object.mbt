@@ -25,7 +25,7 @@ priv struct Obj {
 }
 
 ///|
-fn Obj::new(frozen~ : Bool = false) -> Obj {
+fn Obj::Obj(frozen~ : Bool = false) -> Obj {
   { fields: Map([]), frozen, }
 }
 
@@ -52,7 +52,7 @@ fn Obj::delete(self : Obj, key : String) -> Unit {
 ///|
 /// highlight.js `inherit`: a shallow, unfrozen copy with overrides.
 fn inherit_obj(original : Obj, overrides : Array[Obj]) -> Obj {
-  let r = Obj::new()
+  let r = Obj()
   for k, v in original.fields {
     r.fields[k] = v
   }
@@ -158,7 +158,7 @@ fn decode_language(src : String) -> Obj {
   guard json is Array(items) else { abort("hljs data: not an array") }
   let nodes = items.map(item => {
     let frozen = item is Object(m) && m.get("$frozen") is Some(True)
-    Obj::new(frozen~)
+    Obj(frozen~)
   })
   for i, item in items {
     guard item is Object(m) else { continue }

@@ -26,30 +26,30 @@ fn linkify_re() -> LinkifyRe {
     Some(r) => r
     None => {
       let r : LinkifyRe = {
-        schema_test: @jsregex.Regex::new(
+        schema_test: @jsregex.Regex(
           linkify_schema_test_source,
           flags=linkify_schema_test_flags,
         ),
-        schema_search: @jsregex.Regex::new(
+        schema_search: @jsregex.Regex(
           linkify_schema_search_source,
           flags=linkify_schema_search_flags,
         ),
-        email_fuzzy: @jsregex.Regex::new(
+        email_fuzzy: @jsregex.Regex(
           linkify_email_fuzzy_source,
           flags=linkify_email_fuzzy_flags,
         ),
-        http: @jsregex.Regex::new(linkify_http_source, flags=linkify_http_flags),
-        no_http: @jsregex.Regex::new(
+        http: @jsregex.Regex(linkify_http_source, flags=linkify_http_flags),
+        no_http: @jsregex.Regex(
           linkify_no_http_source,
           flags=linkify_no_http_flags,
         ),
-        mailto: @jsregex.Regex::new(
+        mailto: @jsregex.Regex(
           linkify_mailto_source,
           flags=linkify_mailto_flags,
         ),
-        link_open: @jsregex.Regex::new("^<a[>\\s]", flags="i"),
-        link_close: @jsregex.Regex::new("^<\\/a\\s*>", flags="i"),
-        mailto_prefix: @jsregex.Regex::new("^mailto:", flags="i"),
+        link_open: @jsregex.Regex("^<a[>\\s]", flags="i"),
+        link_close: @jsregex.Regex("^<\\/a\\s*>", flags="i"),
+        mailto_prefix: @jsregex.Regex("^mailto:", flags="i"),
       } catch {
         e => abort("linkify: \{e}")
       }
@@ -212,23 +212,23 @@ fn linkify_text(t : Token) -> Array[Token]? {
       normalize_link_text(raw)
     }
     if link.index > last_pos {
-      let tt = Token::new("text", "", 0)
+      let tt = Token("text", "", 0)
       tt.content = text.unsafe_substring(start=last_pos, end=link.index)
       tt.level = level
       nodes.push(tt)
     }
-    let o = Token::new("link_open", "a", 1)
+    let o = Token("link_open", "a", 1)
     o.attrs = [("href", full_url)]
     o.level = level
     level += 1
     o.markup = "linkify"
     o.info = "auto"
     nodes.push(o)
-    let tx = Token::new("text", "", 0)
+    let tx = Token("text", "", 0)
     tx.content = url_text
     tx.level = level
     nodes.push(tx)
-    let c = Token::new("link_close", "a", -1)
+    let c = Token("link_close", "a", -1)
     level -= 1
     c.level = level
     c.markup = "linkify"
@@ -240,7 +240,7 @@ fn linkify_text(t : Token) -> Array[Token]? {
     return None
   }
   if last_pos < text.length() {
-    let tt = Token::new("text", "", 0)
+    let tt = Token("text", "", 0)
     tt.content = text.unsafe_substring(start=last_pos, end=text.length())
     tt.level = level
     nodes.push(tt)

@@ -1,6 +1,6 @@
 ///|
 test "marp-core render" {
-  let marp = @core.Marp::new(options={
+  let marp = @core.Marp(options={
     ..@core.MarpOptions::default(),
     script: ScriptDisabled,
   })
