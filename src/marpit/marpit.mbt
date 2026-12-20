@@ -89,14 +89,14 @@ pub(all) struct Marpit {
 }
 
 ///|
-pub fn Marpit::new(options~ : Options = Options::default()) -> Marpit {
+pub fn Marpit::Marpit(options~ : Options = Options::default()) -> Marpit {
   let m : Marpit = {
     options,
-    theme_set: ThemeSet::new(css_nesting=options.css_nesting),
+    theme_set: ThemeSet(css_nesting=options.css_nesting),
     custom_global: Map([]),
     custom_local: Map([]),
     // Marpit uses markdown-it's `commonmark` preset (`xhtmlOut: true`).
-    renderer: @md.Renderer::new(options={
+    renderer: @md.Renderer(options={
       ..@md.RenderOptions::default(),
       xhtml_out: true,
     }),
@@ -274,7 +274,7 @@ pub fn Marpit::parse_inline(
   self : Marpit,
   src : String,
 ) -> Array[@md.Token] raise {
-  let t = @md.Token::new("inline", "", 0)
+  let t = @md.Token("inline", "", 0)
   t.content = src
   let children = @md.parse_inline(
     src,

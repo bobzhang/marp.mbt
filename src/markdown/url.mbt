@@ -294,14 +294,12 @@ fn mdurl_re() -> MdUrlRe {
     Some(r) => r
     None => {
       let r : MdUrlRe = {
-        protocol: @jsregex.Regex::new("^([a-z0-9.+-]+:)", flags="i"),
-        port: @jsregex.Regex::new(":[0-9]*$"),
-        simple_path: @jsregex.Regex::new(
-          "^(\\/\\/?(?!\\/)[^\\?\\s]*)(\\?[^\\s]*)?$",
-        ),
-        slashes_auth: @jsregex.Regex::new("^\\/\\/[^@\\/]+@[^@\\/]+"),
-        hostname_part: @jsregex.Regex::new("^[+a-z0-9A-Z_-]{0,63}$"),
-        hostname_part_start: @jsregex.Regex::new("^([+a-z0-9A-Z_-]{0,63})(.*)$"),
+        protocol: @jsregex.Regex("^([a-z0-9.+-]+:)", flags="i"),
+        port: @jsregex.Regex(":[0-9]*$"),
+        simple_path: @jsregex.Regex("^(\\/\\/?(?!\\/)[^\\?\\s]*)(\\?[^\\s]*)?$"),
+        slashes_auth: @jsregex.Regex("^\\/\\/[^@\\/]+@[^@\\/]+"),
+        hostname_part: @jsregex.Regex("^[+a-z0-9A-Z_-]{0,63}$"),
+        hostname_part_start: @jsregex.Regex("^([+a-z0-9A-Z_-]{0,63})(.*)$"),
       } catch {
         e => abort("mdurl: \{e}")
       }

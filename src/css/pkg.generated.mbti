@@ -145,8 +145,8 @@ pub(all) struct Raws {
   mut value : RawValue?
   mut params : RawValue?
 }
+pub fn Raws::Raws() -> Self
 pub fn Raws::copy(Self) -> Self
-pub fn Raws::new() -> Self
 
 // Type aliases
 

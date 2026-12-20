@@ -27,7 +27,7 @@ pub(all) struct ImageMeta {
 }
 
 ///|
-pub fn ImageMeta::new(url : String) -> ImageMeta {
+pub fn ImageMeta::ImageMeta(url : String) -> ImageMeta {
   {
     url,
     options: [],
@@ -99,7 +99,7 @@ pub(all) struct Meta {
 }
 
 ///|
-pub fn Meta::new() -> Meta {
+pub fn Meta::Meta() -> Meta {
   {
     marpit_slide: None,
     marpit_slide_total: None,
@@ -138,7 +138,7 @@ pub(all) struct Token {
 }
 
 ///|
-pub fn Token::new(type_ : String, tag : String, nesting : Int32) -> Token {
+pub fn Token::Token(type_ : String, tag : String, nesting : Int32) -> Token {
   {
     type_,
     tag,
@@ -150,7 +150,7 @@ pub fn Token::new(type_ : String, tag : String, nesting : Int32) -> Token {
     content: "",
     markup: "",
     info: "",
-    meta: Meta::new(),
+    meta: Meta(),
     block: false,
     hidden: false,
   }
@@ -226,8 +226,8 @@ pub fn wrap_tokens(
   for t in tokens {
     t.level += 1
   }
-  let open = Token::new(type_ + "_open", tag, 1)
-  let close = Token::new(type_ + "_close", tag, -1)
+  let open = Token(type_ + "_open", tag, 1)
+  let close = Token(type_ + "_close", tag, -1)
   if open_meta is Some(m) {
     open.meta = m
   }

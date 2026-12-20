@@ -70,7 +70,7 @@ fn emoji_split_regex() -> @jsregex.Regex {
   match split_regex_cache.val {
     Some(r) => r
     None => {
-      let r = @jsregex.Regex::new(
+      let r = @jsregex.Regex(
         "(" + emoji_regex_source + ")(?!\u{FE0E})",
         flags="g",
       ) catch {
@@ -90,7 +90,7 @@ fn twemoji_regex() -> @jsregex.Regex {
   match twemoji_regex_cache.val {
     Some(r) => r
     None => {
-      let r = @jsregex.Regex::new(twemoji_regex_source, flags="g") catch {
+      let r = @jsregex.Regex(twemoji_regex_source, flags="g") catch {
         e => abort("invalid twemoji regex: \{e}")
       }
       twemoji_regex_cache.val = Some(r)
@@ -178,11 +178,11 @@ fn split_shortcodes(
       Some(emoji) if name != "" => {
         found = true
         if p > last {
-          let t = @md.Token::new("text", "", 0)
+          let t = @md.Token("text", "", 0)
           t.content = text.unsafe_substring(start=last, end=p)
           out.push(t)
         }
-        let e = @md.Token::new("marp_emoji", "", 0)
+        let e = @md.Token("marp_emoji", "", 0)
         e.markup = name
         e.content = emoji
         out.push(e)
@@ -196,7 +196,7 @@ fn split_shortcodes(
     return None
   }
   if last < n {
-    let t = @md.Token::new("text", "", 0)
+    let t = @md.Token("text", "", 0)
     t.content = text.unsafe_substring(start=last, end=n)
     out.push(t)
   }

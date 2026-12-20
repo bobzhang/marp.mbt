@@ -20,7 +20,7 @@ let self_closing_tags : Array[String] = [
 ///|
 fn xhtml_out_filter(html : String) -> String {
   xss_process(
-    XssOptions::new(on_ignore_tag=fn(tag, raw, closing) {
+    XssOptions(on_ignore_tag=fn(tag, raw, closing) {
       if self_closing_tags.contains(tag) {
         let start = tag.length() + (if closing { 2 } else { 1 })
         let attrs = js_trim(slice(raw, start, b=-1))
@@ -81,7 +81,7 @@ fn safe_attr_value_handler(
 fn sanitize_html(html : HTMLOption, xhtml_out : Bool, ret : String) -> String {
   let enabled = html is HTMLEnabled
   let sanitized = xss_process(
-    XssOptions::new(
+    XssOptions(
       allow_list=fetch_allow_list(html),
       on_ignore_tag=fn(_, raw, _) { if enabled { Some(raw) } else { None } },
       safe_attr_value=safe_attr_value_handler(html),
@@ -160,7 +160,7 @@ fn apply_html_plugin(marp : Marp) -> Unit {
     }
     if script_allow_attrs is Some(attrs) && is_valid_script_block(ret) {
       return xss_process(
-        XssOptions::new(
+        XssOptions(
           allow_list={ "script": attrs },
           allow_comment_tag=true,
           on_ignore_tag_attr=fn(_, name, value) {

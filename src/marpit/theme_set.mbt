@@ -46,7 +46,7 @@ pub(all) struct ThemeSet {
 }
 
 ///|
-pub fn ThemeSet::new(css_nesting~ : Bool = false) -> ThemeSet {
+pub fn ThemeSet::ThemeSet(css_nesting~ : Bool = false) -> ThemeSet {
   {
     themes: Map([]),
     default: None,

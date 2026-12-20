@@ -6,7 +6,7 @@ pub struct InlineStyle {
 }
 
 ///|
-pub fn InlineStyle::new(init? : String) -> InlineStyle {
+pub fn InlineStyle::InlineStyle(init? : String) -> InlineStyle {
   let decls = Map([])
   if init is Some(s) {
     let root = @css.parse(s) catch { _ => @css.Node::root() }

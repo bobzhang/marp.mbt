@@ -75,7 +75,7 @@ pub(all) struct Marp {
   restore_themes : Array[@marpit.Theme]
   mut restore_default : @marpit.Theme?
 }
-pub fn Marp::new(options? : MarpOptions) -> Self
+pub fn Marp::Marp(options? : MarpOptions) -> Self
 pub fn Marp::render(Self, String) -> @marpit.RenderResult raise
 pub fn Marp::theme_set(Self) -> @marpit.ThemeSet
 
@@ -119,7 +119,7 @@ pub(all) struct XssOptions {
   escape_html : (String) -> String
   allow_comment_tag : Bool
 }
-pub fn XssOptions::new(allow_list? : Map[String, Array[String]], on_ignore_tag? : (String, String, Bool) -> String?, on_ignore_tag_attr? : (String, String, String) -> String?, safe_attr_value? : (String, String, String) -> String, escape_html? : (String) -> String, allow_comment_tag? : Bool) -> Self
+pub fn XssOptions::XssOptions(allow_list? : Map[String, Array[String]], on_ignore_tag? : (String, String, Bool) -> String?, on_ignore_tag_attr? : (String, String, String) -> String?, safe_attr_value? : (String, String, String) -> String, escape_html? : (String) -> String, allow_comment_tag? : Bool) -> Self
 
 // Type aliases
 pub type HTMLAllowList = Map[String, Array[(String, AttrRule)]]

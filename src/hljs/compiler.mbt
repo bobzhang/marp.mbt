@@ -60,7 +60,7 @@ fn get_backref_re() -> @jsregex.Regex {
   match backref_re.val {
     Some(r) => r
     None => {
-      let r = @jsregex.Regex::new(
+      let r = @jsregex.Regex(
         "(?:\\[(?:[^\\\\\\]]|\\\\.)*\\]|\\(\\?<(?![=!])[^>]+>|\\(\\?'[^']+'|\\(\\??|\\\\([1-9][0-9]*)|\\\\.)",
       ) catch {
         e => abort("hljs: \{e}")
@@ -118,7 +118,7 @@ fn rewrite_backreferences(
 ///|
 /// `countMatchGroups`
 fn count_match_groups(src : String) -> Int32 {
-  @jsregex.Regex::new(src + "|").group_count() catch {
+  @jsregex.Regex(src + "|").group_count() catch {
     _ => 0
   }
 }
@@ -201,14 +201,14 @@ fn Compiler::lang_re(
     (if self.case_insensitive { "i" } else { "" }) +
     (if self.unicode { "u" } else { "" }) +
     (if global { "g" } else { "" })
-  @jsregex.Regex::new(value, flags~)
+  @jsregex.Regex(value, flags~)
 }
 
 ///|
 fn remap_scope_names(mode : Obj, regexes : Array[Val], key : String) -> Unit {
-  let scope_names = mode.obj(key).unwrap_or(Obj::new())
-  let positions = Obj::new()
-  let emit = Obj::new()
+  let scope_names = mode.obj(key).unwrap_or(Obj())
+  let positions = Obj()
+  let emit = Obj()
   let mut offset = 0
   for i in 1..<=regexes.length() {
     positions.set((i + offset).to_string(), scope_names.get(i.to_string()))
@@ -229,7 +229,7 @@ fn multi_class(mode : Obj) -> Unit {
   }
   for key in ["beginScope", "endScope"] {
     if mode.get(key) is Str(s) {
-      let o = Obj::new()
+      let o = Obj()
       o.set("_wrap", Str(s))
       mode.set(key, Ref(o))
     }
@@ -252,7 +252,7 @@ fn before_match_ext(mode : Obj) -> Unit {
   if !mode.truthy("beforeMatch") {
     return
   }
-  let original = Obj::new()
+  let original = Obj()
   for k, v in mode.fields {
     original.fields[k] = v
   }
@@ -271,7 +271,7 @@ fn before_match_ext(mode : Obj) -> Unit {
     ),
   )
   original.set("endsParent", Bool(true))
-  let starts = Obj::new()
+  let starts = Obj()
   starts.set("relevance", Num(0.0))
   starts.set("contains", Arr([Ref(original)]))
   mode.set("starts", Ref(starts))
@@ -291,7 +291,7 @@ fn depends_on_parent(mode : Obj?) -> Bool {
 /// `expandOrCloneMode`
 fn expand_or_clone(mode : Obj) -> Array[Obj] {
   if mode.get("variants") is Arr(variants) && !mode.truthy("cachedVariants") {
-    let reset = Obj::new()
+    let reset = Obj()
     reset.set("variants", Null)
     let cached = variants.map(v => {
       match v {
@@ -305,7 +305,7 @@ fn expand_or_clone(mode : Obj) -> Array[Obj] {
     return cached.filter_map(v => if v is Ref(o) { Some(o) } else { None })
   }
   if depends_on_parent(Some(mode)) {
-    let o = Obj::new()
+    let o = Obj()
     o.set(
       "starts",
       match mode.obj("starts") {
@@ -382,7 +382,7 @@ fn Compiler::compile_mode(
   mode.set("isCompiled", Bool(true))
   let mut keyword_pattern : String? = None
   if mode.get("keywords") is Ref(kw) && kw.truthy("$pattern") {
-    let copy = Obj::new()
+    let copy = Obj()
     for k, v in kw.fields {
       copy.fields[k] = v
     }
@@ -557,7 +557,7 @@ fn ResumableMultiRegex::get_matcher(
       if m.regexes.length() > 0 {
         let terminators = m.regexes.map(e => e.1)
         m.matcher = Some(
-          @jsregex.Regex::new(
+          @jsregex.Regex(
             rewrite_backreferences(terminators, "|"),
             flags=self.flags,
           ),
@@ -631,7 +631,7 @@ fn compile_language(language : Obj) -> Unit raise {
   }
   let aliases = match language.obj("classNameAliases") {
     Some(o) => inherit_obj(o, [])
-    None => Obj::new()
+    None => Obj()
   }
   language.set("classNameAliases", Ref(aliases))
   c.compile_mode(language, None)

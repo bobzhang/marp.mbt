@@ -12,7 +12,7 @@ fn is_slide_close(t : @md.Token) -> Bool {
 
 ///|
 fn meta_with_slide_element(v : Int32) -> @md.Meta {
-  let m = @md.Meta::new()
+  let m = @md.Meta()
   m.marpit_slide_element = Some(v)
   m
 }
@@ -79,11 +79,11 @@ fn plugin_slide(md : Marpit) -> Unit {
             None
           }
       }
-      let open_meta = @md.Meta::new()
+      let open_meta = @md.Meta()
       open_meta.marpit_slide = Some(i)
       open_meta.marpit_slide_total = Some(total)
       open_meta.marpit_slide_element = Some(1)
-      let close_meta = @md.Meta::new()
+      let close_meta = @md.Meta()
       close_meta.marpit_slide = Some(i)
       close_meta.marpit_slide_total = Some(total)
       close_meta.marpit_slide_element = Some(-1)
@@ -309,7 +309,7 @@ fn plugin_apply_directives(md : Marpit) -> Unit {
         }
       }
       guard d is Some(dirs) else { continue }
-      let style = InlineStyle::new(init?=t.attr_get("style"))
+      let style = InlineStyle(init?=t.attr_get("style"))
       for dir, value in dirs {
         if directive_names.contains(dir) && js_truthy(value) {
           let kebab = kebab_case(dir)
@@ -396,7 +396,7 @@ fn plugin_header_and_footer(md : Marpit) -> Unit {
       }
     }
     let marginal = fn(tag : String, markdown : String) raise {
-      let close_meta = @md.Meta::new()
+      let close_meta = @md.Meta()
       @md.wrap_tokens(
         "marpit_\{tag}",
         tag,
@@ -460,7 +460,7 @@ fn plugin_heading_divider(md : Marpit) -> Unit {
       if slide_tokens.get(0) is Some(first) &&
         split_fn(first) &&
         out.iter().any(fn(t) { !t.hidden }) {
-        let hr = @md.Token::new("hr", "", 0)
+        let hr = @md.Token("hr", "", 0)
         hr.hidden = true
         hr.map = first.map
         out.push(hr)
@@ -697,7 +697,7 @@ fn parse_image_tokens(_m : Marpit, tokens : Array[@md.Token]) -> Unit {
         i
       }
       None => {
-        let i = @md.ImageMeta::new(url)
+        let i = @md.ImageMeta(url)
         i.options = options
         i
       }
@@ -717,7 +717,7 @@ fn apply_image_tokens(_m : Marpit, tokens : Array[@md.Token]) -> Unit {
     guard t.type_ == "image" && t.meta.marpit_image is Some(img) else {
       continue
     }
-    let style = InlineStyle::new(init?=t.attr_get("style"))
+    let style = InlineStyle(init?=t.attr_get("style"))
     if img.width is Some(w) && !w.has_suffix("%") {
       style.set("width", w) |> ignore
     }
@@ -956,7 +956,7 @@ fn plugin_background_image(md : Marpit) -> Unit {
           if side == "left" {
             t.attr_set("x", size)
           }
-          let style = InlineStyle::new(init?=open.attr_get("style"))
+          let style = InlineStyle(init?=open.attr_get("style"))
           style.set("--marpit-advanced-background-split", size) |> ignore
           open.attr_set("style", style.to_string())
         }
@@ -971,7 +971,7 @@ fn plugin_background_image(md : Marpit) -> Unit {
           if img.filter is Some(f) {
             style.set("filter", f) |> ignore
           }
-          let meta = @md.Meta::new()
+          let meta = @md.Meta()
           meta.marpit_background_alt = Some(img.alt)
           image_tokens.append(
             @md.wrap_tokens(
@@ -1018,7 +1018,7 @@ fn plugin_background_image(md : Marpit) -> Unit {
         t.type_ == "marpit_inline_svg_content_close" {
         let bg = c.meta.marpit_background.unwrap()
         let open = bg.open
-        let style = InlineStyle::new()
+        let style = InlineStyle()
         if dir_string(open.meta.marpit_directives, "color") is Some(color) {
           style.set("color", color) |> ignore
         }

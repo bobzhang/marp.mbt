@@ -68,7 +68,7 @@ pub fn parse(css : String) -> Node raise CssSyntaxError {
     starts: [0],
     spaces: "",
     semicolon: false,
-    tokenizer: Tokenizer::new(css),
+    tokenizer: Tokenizer(css),
   }
   p.parse()
   root

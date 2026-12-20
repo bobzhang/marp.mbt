@@ -102,7 +102,7 @@ fn Conv::collect_paragraph_inlines(
   match b {
     Paragraph(p) => {
       if out.length() > 0 {
-        out.push(Token::new("softbreak", "br", 0))
+        out.push(Token("softbreak", "br", 0))
       }
       let content = match inline_span(p.v.inline) {
         Some((a, b)) => self.slice(a, b)
@@ -125,7 +125,7 @@ fn Conv::push(
   tag : String,
   nesting : Int32,
 ) -> Token {
-  let t = Token::new(type_, tag, nesting)
+  let t = Token(type_, tag, nesting)
   if nesting < 0 {
     self.level -= 1
   }
@@ -241,9 +241,9 @@ fn Conv::block(self : Conv, b : @cmark.Block, tight : Bool) -> Unit {
         let children = []
         for i, l in lines {
           if i > 0 {
-            children.push(Token::new("softbreak", "br", 0))
+            children.push(Token("softbreak", "br", 0))
           }
-          let tx = Token::new("text", "", 0)
+          let tx = Token("text", "", 0)
           tx.content = l
           children.push(tx)
         }
@@ -421,7 +421,7 @@ fn Conv::html_block(
     let children = []
     for i, line in text.split("\n").collect() {
       if i > 0 {
-        children.push(Token::new("softbreak", "br", 0))
+        children.push(Token("softbreak", "br", 0))
       }
       push_text(children, line.trim_start(chars=" \t").to_owned())
     }
@@ -522,7 +522,7 @@ fn Conv::list(
           if children.get(0) is Some(first) && first.type_ == "text" {
             first.content = prefix + first.content
           } else {
-            let tx = Token::new("text", "", 0)
+            let tx = Token("text", "", 0)
             tx.content = prefix
             children.insert(0, tx)
             t.children = Some(children)
@@ -617,7 +617,7 @@ fn push_text(out : Array[Token], s : String) -> Unit {
   if out.last() is Some(last) && last.type_ == "text" {
     last.content = last.content + s
   } else {
-    let t = Token::new("text", "", 0)
+    let t = Token("text", "", 0)
     t.content = s
     out.push(t)
   }
@@ -731,41 +731,41 @@ fn Conv::inline(self : Conv, i : @cmark.Inline, out : Array[Token]) -> Unit {
       }
     Break(b) =>
       match b.v.ty {
-        Hard => out.push(Token::new("hardbreak", "br", 0))
-        Soft => out.push(Token::new("softbreak", "br", 0))
+        Hard => out.push(Token("hardbreak", "br", 0))
+        Soft => out.push(Token("softbreak", "br", 0))
       }
     CodeSpan(cs) => {
-      let t = Token::new("code_inline", "code", 0)
+      let t = Token("code_inline", "code", 0)
       t.content = cs.v.code()
       t.markup = "`".repeat(cs.v.backticks)
       out.push(t)
     }
     Emphasis(e) => {
       let m = e.v.delim.to_string()
-      let o = Token::new("em_open", "em", 1)
+      let o = Token("em_open", "em", 1)
       o.markup = m
       out.push(o)
       self.inline(e.v.inline, out)
-      let c = Token::new("em_close", "em", -1)
+      let c = Token("em_close", "em", -1)
       c.markup = m
       out.push(c)
     }
     StrongEmphasis(e) => {
       let m = e.v.delim.to_string().repeat(2)
-      let o = Token::new("strong_open", "strong", 1)
+      let o = Token("strong_open", "strong", 1)
       o.markup = m
       out.push(o)
       self.inline(e.v.inline, out)
-      let c = Token::new("strong_close", "strong", -1)
+      let c = Token("strong_close", "strong", -1)
       c.markup = m
       out.push(c)
     }
     ExtStrikethrough(s) => {
-      let o = Token::new("s_open", "s", 1)
+      let o = Token("s_open", "s", 1)
       o.markup = "~~"
       out.push(o)
       self.inline(s.v.0, out)
-      let c = Token::new("s_close", "s", -1)
+      let c = Token("s_close", "s", -1)
       c.markup = "~~"
       out.push(c)
     }
@@ -777,7 +777,7 @@ fn Conv::inline(self : Conv, i : @cmark.Inline, out : Array[Token]) -> Unit {
             self.raw_or_children(i, l.v.text, out)
             return
           }
-          let o = Token::new("link_open", "a", 1)
+          let o = Token("link_open", "a", 1)
           o.attrs.push(("href", href))
           if link_title(ld) is Some(title) {
             o.attrs.push(("title", title))
@@ -787,7 +787,7 @@ fn Conv::inline(self : Conv, i : @cmark.Inline, out : Array[Token]) -> Unit {
           let inner = []
           self.inline(l.v.text, inner)
           out.append(inner)
-          out.push(Token::new("link_close", "a", -1))
+          out.push(Token("link_close", "a", -1))
         }
         None => self.raw_or_children(i, l.v.text, out)
       }
@@ -799,7 +799,7 @@ fn Conv::inline(self : Conv, i : @cmark.Inline, out : Array[Token]) -> Unit {
             self.raw_or_children(i, l.v.text, out)
             return
           }
-          let t = Token::new("image", "img", 0)
+          let t = Token("image", "img", 0)
           t.attrs.push(("src", src))
           t.attrs.push(("alt", ""))
           if link_title(ld) is Some(title) {
@@ -823,13 +823,13 @@ fn Conv::inline(self : Conv, i : @cmark.Inline, out : Array[Token]) -> Unit {
         None => html
       }
       if html.has_prefix("<!--") {
-        let t = Token::new("marpit_comment", "", 0)
+        let t = Token("marpit_comment", "", 0)
         t.hidden = true
         t.markup = html
         t.content = comment_content(html).unwrap_or("")
         out.push(t)
       } else if self.html {
-        let t = Token::new("html_inline", "", 0)
+        let t = Token("html_inline", "", 0)
         t.content = html
         out.push(t)
       } else {
@@ -844,15 +844,15 @@ fn Conv::inline(self : Conv, i : @cmark.Inline, out : Array[Token]) -> Unit {
         push_text(out, "<" + url + ">")
         return
       }
-      let o = Token::new("link_open", "a", 1)
+      let o = Token("link_open", "a", 1)
       o.attrs.push(("href", href))
       o.markup = "autolink"
       o.info = "auto"
       out.push(o)
-      let tx = Token::new("text", "", 0)
+      let tx = Token("text", "", 0)
       tx.content = normalize_link_text(url)
       out.push(tx)
-      let c = Token::new("link_close", "a", -1)
+      let c = Token("link_close", "a", -1)
       c.markup = "autolink"
       c.info = "auto"
       out.push(c)

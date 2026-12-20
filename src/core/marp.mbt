@@ -56,8 +56,8 @@ pub(all) struct Marp {
 pub let version : String = "4.4.0"
 
 ///|
-pub fn Marp::new(options~ : MarpOptions = MarpOptions::default()) -> Marp {
-  let marpit = @marpit.Marpit::new(options=options.marpit)
+pub fn Marp::Marp(options~ : MarpOptions = MarpOptions::default()) -> Marp {
+  let marpit = @marpit.Marpit(options=options.marpit)
   marpit.linkify = true
   marpit.html = !(options.html is HTMLDisabled)
   marpit.renderer.options = {
@@ -371,7 +371,7 @@ fn apply_script_plugin(marp : Marp) -> Unit {
       }
     }
     guard target is Some(token) else { return }
-    let script = @md.Token::new("marp_core_script", "script", 0)
+    let script = @md.Token("marp_core_script", "script", 0)
     script.block = true
     if inline {
       script.content = browser_script

@@ -101,9 +101,9 @@ pub(all) struct InlineSVGOptions {
 pub struct InlineStyle {
   decls : Map[String, String]
 }
+pub fn InlineStyle::InlineStyle(init? : String) -> Self
 pub fn InlineStyle::delete(Self, String) -> Self
 pub fn InlineStyle::from_pairs(Array[(String, String)]) -> Self
-pub fn InlineStyle::new(init? : String) -> Self
 pub fn InlineStyle::set(Self, String, String) -> Self
 pub fn InlineStyle::to_string(Self) -> String
 pub impl Show for InlineStyle
@@ -127,12 +127,12 @@ pub(all) struct Marpit {
   mut front_matter : Map[String, @json.Json]?
   mut uniq_seed : UInt32
 }
+pub fn Marpit::Marpit(options? : Options) -> Self
 pub fn Marpit::custom_directive_keys(Self) -> Array[String]
 pub fn Marpit::generate_uniq_key(Self, length? : Int32) -> String
 pub fn Marpit::inline_rule_push(Self, String, (Self, Array[@markdown.Token]) -> Unit raise) -> Unit
 pub fn Marpit::inline_svg_options(Self) -> InlineSVGOptions
 pub fn Marpit::last_theme(Self) -> String?
-pub fn Marpit::new(options? : Options) -> Self
 pub fn Marpit::parse(Self, String) -> Array[@markdown.Token] raise
 pub fn Marpit::parse_comment(Self, @markdown.Token) -> Unit
 pub fn Marpit::parse_inline(Self, String) -> Array[@markdown.Token] raise
@@ -210,6 +210,7 @@ pub(all) struct ThemeSet {
   css_nesting : Bool
   plugins : Array[(@css.Node) -> Unit raise]
 }
+pub fn ThemeSet::ThemeSet(css_nesting? : Bool) -> Self
 pub fn ThemeSet::add(Self, String) -> Theme raise
 pub fn ThemeSet::add_theme(Self, Theme) -> Unit raise
 pub fn ThemeSet::clear(Self) -> Unit
@@ -219,7 +220,6 @@ pub fn ThemeSet::get_or_default(Self, String?) -> Theme
 pub fn ThemeSet::get_theme_meta(Self, Theme?, String) -> @json.Json?
 pub fn ThemeSet::get_theme_prop(Self, Theme?, ThemeProp) -> String?
 pub fn ThemeSet::has(Self, String) -> Bool
-pub fn ThemeSet::new(css_nesting? : Bool) -> Self
 pub fn ThemeSet::pack(Self, String?, PackOptions) -> String raise
 pub fn ThemeSet::resolve_import(Self, Theme, imported? : Array[String]) -> Array[Theme] raise
 pub fn ThemeSet::size(Self) -> Int32

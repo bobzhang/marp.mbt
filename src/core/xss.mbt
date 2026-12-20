@@ -17,7 +17,7 @@ pub(all) struct XssOptions {
 }
 
 ///|
-pub fn XssOptions::new(
+pub fn XssOptions::XssOptions(
   allow_list~ : Map[String, Array[String]] = Map([]),
   on_ignore_tag~ : (String, String, Bool) -> String? = fn(_, _, _) { None },
   on_ignore_tag_attr~ : (String, String, String) -> String? = fn(_, _, _) {
