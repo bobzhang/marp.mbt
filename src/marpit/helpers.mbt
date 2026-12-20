@@ -63,7 +63,7 @@ fn is_ident_code(c : Int32) -> Bool {
 ///|
 fn code_at(s : String, i : Int32) -> Int32 {
   if i >= 0 && i < s.length() {
-    s.code_unit_at(i).to_int()
+    s[i].to_int()
   } else {
     -1
   }
@@ -85,7 +85,7 @@ pub fn replace_ident(s : String, word : String, repl : String) -> String {
       b.write_string(repl)
       i += word.length()
     } else {
-      b.write_char(s.code_unit_at(i).to_int().unsafe_to_char())
+      b.write_char(s[i].to_int().unsafe_to_char())
       i += 1
     }
   }

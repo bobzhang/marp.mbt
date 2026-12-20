@@ -98,11 +98,11 @@ fn is_ascii_punct(c : UInt16) -> Bool {
 /// before reaching a `$` inside it (escape, code span, autolink, HTML tag),
 /// or 0.
 fn skip_construct(src : String, pos : Int32, html : Bool) -> Int32 {
-  let c = src.code_unit_at(pos)
+  let c = src[pos]
   let len = src.length()
   if c == '\\' {
     if pos + 1 < len {
-      let n = src.code_unit_at(pos + 1)
+      let n = src[pos + 1]
       if is_ascii_punct(n) || n == '\n' {
         return 2
       }
@@ -111,15 +111,15 @@ fn skip_construct(src : String, pos : Int32, html : Bool) -> Int32 {
   }
   if c == '`' {
     let mut run = 1
-    while pos + run < len && src.code_unit_at(pos + run) == '`' {
+    while pos + run < len && src[pos + run] == '`' {
       run += 1
     }
     // look for a closing run of exactly the same length
     let mut i = pos + run
     while i < len {
-      if src.code_unit_at(i) == '`' {
+      if src[i] == '`' {
         let mut r = 1
-        while i + r < len && src.code_unit_at(i + r) == '`' {
+        while i + r < len && src[i + r] == '`' {
           r += 1
         }
         if r == run {
@@ -137,7 +137,7 @@ fn skip_construct(src : String, pos : Int32, html : Bool) -> Int32 {
     // autolink: `<` ... `>` with no `<` in between
     let mut i = 1
     while i < rest.length() {
-      let ch = rest.code_unit_at(i)
+      let ch = rest[i]
       if ch == '<' {
         break
       }
@@ -165,8 +165,8 @@ fn skip_construct(src : String, pos : Int32, html : Bool) -> Int32 {
 /// marp-core `isValidDelim`.
 fn valid_delim(src : String, pos : Int32) -> (Bool, Bool) {
   let max = src.length()
-  let prev = if pos > 0 { src.code_unit_at(pos - 1).to_int() } else { -1 }
-  let next = if pos + 1 < max { src.code_unit_at(pos + 1).to_int() } else { -1 }
+  let prev = if pos > 0 { src[pos - 1].to_int() } else { -1 }
+  let next = if pos + 1 < max { src[pos + 1].to_int() } else { -1 }
   let openable = !(next == 0x20 || next == 0x09)
   let closable = !(prev == 0x20 ||
     prev == 0x09 ||
@@ -186,7 +186,7 @@ fn scan_inline_math(src : String, html : Bool) -> (String, Array[String])? {
   let len = src.length()
   let mut last = 0
   while pos < len {
-    let c = src.code_unit_at(pos)
+    let c = src[pos]
     if c != '$' {
       let n = skip_construct(src, pos, html)
       pos += if n > 0 { n } else { 1 }
@@ -216,7 +216,7 @@ fn scan_inline_math(src : String, html : Bool) -> (String, Array[String])? {
         Some(k) => {
           let at = m + k
           let mut d = at - 1
-          while d >= 0 && src.code_unit_at(d) == '\\' {
+          while d >= 0 && src[d] == '\\' {
             d -= 1
           }
           if (at - d) % 2 == 1 {
@@ -256,17 +256,15 @@ fn split_placeholders(s : String) -> Array[Result[Int32, String]] {
   let mut i = 0
   let len = s.length()
   while i < len {
-    let c = s.code_unit_at(i)
+    let c = s[i]
     if c == 0xE000 {
       let mut j = i + 1
       let mut n = 0
-      while j < len &&
-            s.code_unit_at(j).to_int() >= 0xE010 &&
-            s.code_unit_at(j).to_int() <= 0xE019 {
-        n = n * 10 + (s.code_unit_at(j).to_int() - 0xE010)
+      while j < len && s[j].to_int() >= 0xE010 && s[j].to_int() <= 0xE019 {
+        n = n * 10 + (s[j].to_int() - 0xE010)
         j += 1
       }
-      if j < len && j > i + 1 && s.code_unit_at(j) == 0xE002 {
+      if j < len && j > i + 1 && s[j] == 0xE002 {
         if buf.to_string() != "" {
           out.push(Err(buf.to_string()))
           buf.reset()
@@ -352,7 +350,7 @@ fn Conv::line_start(self : Conv, line : Int32) -> Int32 {
   if self.line_starts.is_empty() {
     self.line_starts.push(0)
     for i in 0..<self.src.length() {
-      if self.src.code_unit_at(i) == '\n' {
+      if self.src[i] == '\n' {
         self.line_starts.push(i + 1)
       }
     }
@@ -370,7 +368,7 @@ fn Conv::line_end(self : Conv, line : Int32) -> Int32 {
   } else {
     self.src.length()
   }
-  if e > 0 && e <= self.src.length() && self.src.code_unit_at(e - 1) == '\r' {
+  if e > 0 && e <= self.src.length() && self.src[e - 1] == '\r' {
     e -= 1
   }
   e
@@ -386,14 +384,13 @@ fn Conv::strip_prefixes(self : Conv, line : String) -> String {
       Quote => {
         let mut p = pos
         let mut spaces = 0
-        while p < len && line.code_unit_at(p) == ' ' && spaces < 3 {
+        while p < len && line[p] == ' ' && spaces < 3 {
           p += 1
           spaces += 1
         }
-        if p < len && line.code_unit_at(p) == '>' {
+        if p < len && line[p] == '>' {
           p += 1
-          if p < len &&
-            (line.code_unit_at(p) == ' ' || line.code_unit_at(p) == '\t') {
+          if p < len && (line[p] == ' ' || line[p] == '\t') {
             p += 1
           }
           pos = p
@@ -401,7 +398,7 @@ fn Conv::strip_prefixes(self : Conv, line : String) -> String {
       }
       Indent(n) => {
         let mut k = 0
-        while k < n && pos < len && line.code_unit_at(pos) == ' ' {
+        while k < n && pos < len && line[pos] == ' ' {
           pos += 1
           k += 1
         }
@@ -517,7 +514,7 @@ fn Conv::paragraph_with_math_blocks(
       let l = lines[j]
       // getLines(start + 1, next, tShift[start], true)
       let mut cut = 0
-      while cut < indent && cut < l.length() && l.code_unit_at(cut) == ' ' {
+      while cut < indent && cut < l.length() && l[cut] == ' ' {
         cut += 1
       }
       buf.write_string(l.unsafe_substring(start=cut, end=l.length()))

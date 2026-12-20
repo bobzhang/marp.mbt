@@ -105,7 +105,7 @@ fn twemoji_code_points(s : String) -> String {
   let parts = []
   let mut pending = 0
   for i in 0..<s.length() {
-    let c = s.code_unit_at(i).to_int()
+    let c = s[i].to_int()
     if pending != 0 {
       parts.push(
         (0x10000 + ((pending - 0xD800) << 10) + (c - 0xDC00)).to_string(
@@ -161,13 +161,13 @@ fn split_shortcodes(
   let n = text.length()
   let mut p = 0
   while p < n {
-    if text.code_unit_at(p) != ':' {
+    if text[p] != ':' {
       p += 1
       continue
     }
     // the only candidate is the text up to the next colon
     let mut q = p + 1
-    while q < n && text.code_unit_at(q) != ':' {
+    while q < n && text[q] != ':' {
       q += 1
     }
     if q >= n {
@@ -233,7 +233,7 @@ fn wrap_code_emoji(html : String, opts : EmojiOptions) -> String {
   let text_part = (s : String) => {
     re.replace_by(s, m => {
       let raw = m.matched()
-      let c = raw.code_unit_at(0).to_int()
+      let c = raw[0].to_int()
       let first = if c >= 0xD800 && c <= 0xDBFF && raw.length() > 1 {
         raw.unsafe_substring(start=0, end=2)
       } else {
@@ -245,7 +245,7 @@ fn wrap_code_emoji(html : String, opts : EmojiOptions) -> String {
   while i < n {
     // find next tag
     let mut j = i
-    while j < n && html.code_unit_at(j) != '<' {
+    while j < n && html[j] != '<' {
       j += 1
     }
     buf.write_string(text_part(html.unsafe_substring(start=i, end=j)))
@@ -253,7 +253,7 @@ fn wrap_code_emoji(html : String, opts : EmojiOptions) -> String {
       break
     }
     let mut k = j + 1
-    while k < n && html.code_unit_at(k) != '>' {
+    while k < n && html[k] != '>' {
       k += 1
     }
     if k >= n {

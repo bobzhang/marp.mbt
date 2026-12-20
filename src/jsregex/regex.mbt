@@ -142,9 +142,9 @@ fn code_points(s : String, unicode : Bool) -> Array[Int32] {
   let n = s.length()
   let mut i = 0
   while i < n {
-    let c = s.code_unit_at(i).to_int()
+    let c = s[i].to_int()
     if unicode && c >= 0xD800 && c <= 0xDBFF && i + 1 < n {
-      let d = s.code_unit_at(i + 1).to_int()
+      let d = s[i + 1].to_int()
       if d >= 0xDC00 && d <= 0xDFFF {
         out.push(0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00))
         i += 2
@@ -1083,7 +1083,7 @@ priv struct Ctx {
 
 ///|
 fn Ctx::unit(self : Ctx, i : Int32) -> Int32 {
-  self.input.code_unit_at(i).to_int()
+  self.input[i].to_int()
 }
 
 ///|

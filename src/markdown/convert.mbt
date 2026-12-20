@@ -340,24 +340,24 @@ pub fn comment_content(s : String) -> String? {
   guard s.find("<!--") is Some(start) else { return None }
   let len = s.length()
   let mut i = start + 4
-  while i < len && s.code_unit_at(i) == '-' {
+  while i < len && s[i] == '-' {
     i += 1
   }
-  while i < len && is_space_code(s.code_unit_at(i).to_int()) {
+  while i < len && is_space_code(s[i].to_int()) {
     i += 1
   }
   let content_start = i
   for p = content_start; p < len; p = p + 1 {
     // Does `\s*--+>` match at `p`?
     let mut q = p
-    while q < len && is_space_code(s.code_unit_at(q).to_int()) {
+    while q < len && is_space_code(s[q].to_int()) {
       q += 1
     }
     let dash_start = q
-    while q < len && s.code_unit_at(q) == '-' {
+    while q < len && s[q] == '-' {
       q += 1
     }
-    if q - dash_start >= 2 && q < len && s.code_unit_at(q) == '>' {
+    if q - dash_start >= 2 && q < len && s[q] == '>' {
       return Some(s[content_start:p].trim().to_owned())
     }
   }
@@ -393,11 +393,7 @@ fn Conv::html_block(
   }
   let lower = head.to_lower()
   if lower.has_prefix("<style") &&
-    (
-      lower.length() == 6 ||
-      is_space_code(lower.code_unit_at(6).to_int()) ||
-      lower.code_unit_at(6) == '>'
-    ) {
+    (lower.length() == 6 || is_space_code(lower[6].to_int()) || lower[6] == '>') {
     let t = self.push("marpit_style", "", 0)
     t.block = false
     t.map = map_of(meta)
@@ -467,8 +463,8 @@ fn has_word_ci(s : String, word : String) -> Bool {
     guard s[from:].find(word) is Some(off) else { return false }
     let i = from + off
     let j = i + word.length()
-    let before_ok = i == 0 || !is_word(s.code_unit_at(i - 1).to_int())
-    let after_ok = j >= s.length() || !is_word(s.code_unit_at(j).to_int())
+    let before_ok = i == 0 || !is_word(s[i - 1].to_int())
+    let after_ok = j >= s.length() || !is_word(s[j].to_int())
     if before_ok && after_ok {
       return true
     }

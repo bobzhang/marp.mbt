@@ -230,7 +230,7 @@ fn pdf_text(s : String) -> @pdfsyntax.PdfObject {
   buf.write_byte(b'\xFE')
   buf.write_byte(b'\xFF')
   for i in 0..<s.length() {
-    let c = s.code_unit_at(i).to_int()
+    let c = s[i].to_int()
     buf.write_byte((c >> 8).to_byte())
     buf.write_byte((c & 0xFF).to_byte())
   }

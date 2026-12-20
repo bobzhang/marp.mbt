@@ -86,8 +86,7 @@ fn test_schema_at(text : String, schema : String, pos : Int32) -> Int32 {
       if len == 0 {
         return 0
       }
-      if pos >= 3 &&
-        (text.code_unit_at(pos - 3) == ':' || text.code_unit_at(pos - 3) == '/') {
+      if pos >= 3 && (text[pos - 3] == ':' || text[pos - 3] == '/') {
         return 0
       }
       len

@@ -297,7 +297,7 @@ pub fn extract_front_matter(src : String) -> (String, String)? {
   guard lines.length() > 0 else { return None }
   let first = lines[0]
   let mut count = 0
-  while count < first.length() && first.code_unit_at(count) == '-' {
+  while count < first.length() && first[count] == '-' {
     count += 1
   }
   guard count >= 3 else { return None }
@@ -305,7 +305,7 @@ pub fn extract_front_matter(src : String) -> (String, String)? {
   for i in 1..<lines.length() {
     let l = lines[i]
     let mut c = 0
-    while c < l.length() && l.code_unit_at(c) == '-' {
+    while c < l.length() && l[c] == '-' {
       c += 1
     }
     if c >= count && l[c:].trim(chars=" \t").length() == 0 {
@@ -424,7 +424,7 @@ pub fn Marpit::generate_uniq_key(self : Marpit, length~ : Int32 = 8) -> String {
     x = x ^ (x << 5)
     self.uniq_seed = x
     let idx = (x % chars.length().reinterpret_as_uint()).reinterpret_as_int()
-    b.write_char(chars.code_unit_at(idx).to_int().unsafe_to_char())
+    b.write_char(chars[idx].to_int().unsafe_to_char())
   }
   b.to_string()
 }

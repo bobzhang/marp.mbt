@@ -104,7 +104,7 @@ fn failure_message(e : Error) -> String {
       buf.write_string(input.unsafe_substring(start=0, end=start))
     }
     for k in start..<end {
-      buf.write_char(input.code_unit_at(k).to_int().unsafe_to_char())
+      buf.write_char(input[k].to_int().unsafe_to_char())
       buf.write_char('\u{0332}')
     }
     if end + 15 < len {

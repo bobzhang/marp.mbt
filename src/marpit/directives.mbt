@@ -42,9 +42,8 @@ fn js_parse_int(v : Json) -> Int32? {
   }
   let mut n = 0
   let start = i
-  while i < s.length() &&
-        s.code_unit_at(i).to_int().unsafe_to_char().is_ascii_digit() {
-    n = n * 10 + (s.code_unit_at(i).to_int() - 0x30)
+  while i < s.length() && s[i].to_int().unsafe_to_char().is_ascii_digit() {
+    n = n * 10 + (s[i].to_int() - 0x30)
     i += 1
   }
   if i == start {
@@ -181,9 +180,7 @@ pub fn convert_loose(text : String, keys : Array[String]) -> String {
         let value = m[2].unwrap()
         let trimmed = value.trim().to_owned()
         if trimmed.length() == 0 ||
-          special.contains_char(
-            trimmed.code_unit_at(0).to_int().unsafe_to_char(),
-          ) {
+          special.contains_char(trimmed[0].to_int().unsafe_to_char()) {
           line
         } else {
           let spaces = value.length() - value.trim_start().length()

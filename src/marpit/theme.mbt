@@ -105,7 +105,7 @@ pub fn replace_root_selector(selector : String, pseudo : String) -> String {
         continue
       }
     }
-    b.write_char(s.code_unit_at(i).to_int().unsafe_to_char())
+    b.write_char(s[i].to_int().unsafe_to_char())
     i += 1
   }
   b.to_string()
@@ -177,7 +177,7 @@ fn import_parse(root : @css.Node) -> Array[ImportEntry] {
   let push = fn(node : @css.Node, target : Array[ImportEntry]) {
     let params = node.params
     guard params.length() > 0 else { return }
-    let quote = params.code_unit_at(0)
+    let quote = params[0]
     guard quote == '"' || quote == '\'' else { return }
     let q = quote.to_int().unsafe_to_char().to_string()
     let mut value = ""

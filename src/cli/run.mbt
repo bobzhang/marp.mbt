@@ -65,7 +65,7 @@ fn os_locale() -> String {
       // string.replace(/[.:].*/, '')
       let mut end = l.length()
       for i in 0..<l.length() {
-        let c = l.code_unit_at(i)
+        let c = l[i]
         if c == '.' || c == ':' {
           end = i
           break
@@ -469,9 +469,7 @@ fn gen_uniq_name() -> String {
   }
   let b = StringBuilder()
   for i in 0..<bytes.length() {
-    b.write_char(
-      chars.code_unit_at(bytes[i].to_int() % 36).to_int().unsafe_to_char(),
-    )
+    b.write_char(chars[bytes[i].to_int() % 36].to_int().unsafe_to_char())
   }
   b.to_string()
 }
